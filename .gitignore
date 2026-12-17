@@ -1,0 +1,16 @@
+# Dependensi Node (di-install ulang saat build)
+node_modules/
+
+# File environment / rahasia lokal
+.env
+.env.*
+
+# File sistem & editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Log & file sementara
+*.log
