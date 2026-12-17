@@ -1,0 +1,560 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#384A38">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Koleksi Katalog Undangan — Nimantra Studio</title>
+  <meta name="description" content="Temukan undangan yang terasa seperti Anda. Koleksi lengkap website undangan interaktif, desain grafis, video, hingga cetak premium dari Nimantra Studio Bogor.">
+  
+  <!-- Favicon Official Monogram -->
+  <link rel="icon" type="image/png" href="assets/img/logo_nimantra_baru.png">
+
+  <!-- Fonts Preconnect & Stylesheet -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="node_modules/lenis/dist/lenis.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261217a">
+</head>
+<body>
+
+  <!-- Top Announcement Bar -->
+  <div class="top-bar">
+    04 / PUBLIK · KOLEKSI ATELIER NIMANTRA STUDIO
+  </div>
+
+  <!-- Header & Navigation -->
+  <header class="site-header">
+    <div class="container">
+      <div class="nav-container">
+        <!-- Brand Logo -->
+        <a href="index.html" class="brand-logo" aria-label="Nimantra Studio Beranda">
+          <img src="assets/img/logo_nimantra_baru.png" alt="Nimantra Studio Logo" class="brand-img" width="40" height="40">
+          <span class="brand-name">nimantra studio</span>
+        </a>
+
+        <!-- Navigation Menu -->
+        <nav class="nav-menu" id="navMenu">
+          <a href="index.html" class="nav-link">Beranda</a>
+          <a href="katalog.html" class="nav-link active">Katalog</a>
+          <a href="index.html#cara-pesan" class="nav-link">Cara pesan</a>
+          <a href="index.html#tentang-kami" class="nav-link">Tentang kami</a>
+          <a href="index.html#kontak" class="nav-link">Kontak</a>
+          <a href="https://wa.me/6281928719607?text=Halo%20Nimantra%20Studio,%20saya%20ingin%20konsultasi%20mengenai%20koleksi%20katalog." target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-pill nav-cta-mobile">
+            Konsultasi gratis
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
+          </a>
+        </nav>
+
+        <!-- Actions -->
+        <div class="nav-actions">
+          <!-- Dropdown Masuk Satu Tombol (Sesuai File Nomor 10) -->
+          <div class="nav-login-dropdown">
+            <button type="button" class="nav-login" id="btnNavMasuk" onclick="toggleLoginDropdown(event)" aria-haspopup="true" aria-expanded="false" aria-controls="loginDropdownMenu">
+              <span>Masuk</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+
+            <!-- Dropdown Menu (Persis File Nomor 7) -->
+            <div id="loginDropdownMenu" class="login-dropdown-menu" style="display: none;">
+              <div class="login-dropdown-list">
+                <!-- 1. Masuk sebagai Pengguna -->
+                <a href="masuk.html?role=pengguna" class="login-dropdown-item login-dropdown-item--pengguna">
+                  <span class="login-dropdown-item-left">
+                    <span class="login-dropdown-icon" aria-hidden="true">👤</span>
+                    <span>Masuk sebagai Pengguna</span>
+                  </span>
+                  <span class="login-dropdown-arrow" aria-hidden="true">→</span>
+                </a>
+
+                <!-- 2. Masuk sebagai Editor -->
+                <a href="masuk.html?role=editor" class="login-dropdown-item login-dropdown-item--editor">
+                  <span class="login-dropdown-item-left">
+                    <span class="login-dropdown-icon" aria-hidden="true">✒️</span>
+                    <span>Masuk sebagai Editor</span>
+                  </span>
+                  <span class="login-dropdown-arrow" aria-hidden="true">→</span>
+                </a>
+
+                <!-- 3. Masuk sebagai Admin -->
+                <a href="masuk.html?role=admin" class="login-dropdown-item login-dropdown-item--admin">
+                  <span class="login-dropdown-item-left">
+                    <span class="login-dropdown-icon" aria-hidden="true">⚙️</span>
+                    <span>Masuk sebagai Admin</span>
+                  </span>
+                  <span class="login-dropdown-arrow" aria-hidden="true">→</span>
+                </a>
+
+                <!-- 4. Formulir Login -->
+                <a href="masuk.html" class="login-dropdown-footer">
+                  Formulir Login / Masuk Akun Lain →
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <a href="https://wa.me/6281928719607?text=Halo%20Nimantra%20Studio,%20saya%20ingin%20konsultasi%20mengenai%20koleksi%20katalog." target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-pill">
+            Konsultasi gratis
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
+          </a>
+          <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="navMenu">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Catalog Page Header -->
+    <section class="catalog-page-header">
+      <span class="eyebrow">DESAIN UNTUK SETIAP CERITA</span>
+      <h1 class="section-title">Temukan undangan yang terasa seperti Anda.</h1>
+      <p class="section-desc" style="margin-top: 10px; max-width: 680px;">
+        Botanical, klasik, atau modern yang hangat. Pilih formatnya, lalu jadikan milik Anda.
+      </p>
+
+      <!-- Category Filter Pills -->
+      <div class="filter-pills" id="filterPills">
+        <button class="filter-pill active" data-filter="all">Semua</button>
+        <button class="filter-pill" data-filter="website">Website undangan</button>
+        <button class="filter-pill" data-filter="grafis">Desain grafis undangan</button>
+        <button class="filter-pill" data-filter="video">Video undangan simple</button>
+        <button class="filter-pill" data-filter="cetak-premium">Cetak premium</button>
+        <button class="filter-pill" data-filter="cetak-biasa">Cetak biasa</button>
+      </div>
+
+      <!-- Search & Filters Toolbar -->
+      <div class="catalog-toolbar">
+        <div>
+          <input type="text" id="catalogSearch" class="toolbar-input" style="width: 100%;" placeholder="🔍 Cari nama desain atau tema botanical...">
+        </div>
+        <div>
+          <select id="filterStyle" class="toolbar-select" style="width: 100%;">
+            <option value="all">Semua gaya</option>
+            <option value="botanical">Botanical</option>
+            <option value="minimalist">Minimalis</option>
+            <option value="classic">Klasik</option>
+            <option value="modern">Modern</option>
+          </select>
+        </div>
+        <div>
+          <select id="sortBy" class="toolbar-select" style="width: 100%;">
+            <option value="default">Pilihan studio</option>
+            <option value="price-asc">Harga terendah</option>
+            <option value="price-desc">Harga tertinggi</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Meta info bar -->
+      <div class="catalog-meta-info">
+        <span id="catalogCountText">6 desain ditampilkan · Harga contoh studio</span>
+        <span>Cetak mulai 100 pcs · Preview tersedia</span>
+      </div>
+
+      <!-- 6 Catalog Cards Grid -->
+      <div class="catalog-grid" id="catalogGrid">
+        <!-- Card 1: Sage Reverie -->
+        <article class="catalog-card" data-category="website" data-style="botanical" data-price="249000" data-name="Sage Reverie">
+          <div class="catalog-card-image">
+            <img src="assets/img/cat_sage_reverie.jpg" alt="Sage Reverie Website Undangan" width="444" height="284" loading="lazy" decoding="async">
+          </div>
+          <div class="catalog-card-body">
+            <span class="cat-badge">WEBSITE UNDANGAN</span>
+            <h2 class="product-name">Sage Reverie</h2>
+            <div class="product-price">Rp249.000</div>
+            <div class="catalog-card-actions">
+              <a href="pengguna/checkout.php?design=Sage+Reverie&id=1" class="btn btn-primary">
+                Pilih & pesan
+              </a>
+              <a href="#preview" class="btn-link btn-preview-invitation" data-theme="sage-reverie">
+                Preview ↗
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Ivory Letter -->
+        <article class="catalog-card" data-category="grafis" data-style="classic" data-price="129000" data-name="Ivory Letter">
+          <div class="catalog-card-image">
+            <img src="assets/img/cat_ivory_letter.jpg" alt="Ivory Letter Desain Grafis Undangan" width="444" height="284" loading="lazy" decoding="async">
+          </div>
+          <div class="catalog-card-body">
+            <span class="cat-badge">DESAIN GRAFIS UNDANGAN</span>
+            <h2 class="product-name">Ivory Letter</h2>
+            <div class="product-price">Rp129.000</div>
+            <div class="catalog-card-actions">
+              <a href="pengguna/checkout.php?design=Ivory+Letter&id=2" class="btn btn-primary">
+                Pilih & pesan
+              </a>
+              <a href="#preview" class="btn-link btn-preview-invitation" data-theme="ivory-letter">
+                Preview ↗
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3: Petal Motion -->
+        <article class="catalog-card" data-category="video" data-style="modern" data-price="99000" data-name="Petal Motion">
+          <div class="catalog-card-image">
+            <img src="assets/img/cat_petal_motion.jpg" alt="Petal Motion Video Undangan Simple" width="444" height="284" loading="lazy" decoding="async">
+          </div>
+          <div class="catalog-card-body">
+            <span class="cat-badge">VIDEO UNDANGAN SIMPLE</span>
+            <h2 class="product-name">Petal Motion</h2>
+            <div class="product-price">Rp99.000</div>
+            <div class="catalog-card-actions">
+              <a href="pengguna/checkout.php?design=Petal+Motion&id=3" class="btn btn-primary">
+                Pilih & pesan
+              </a>
+              <a href="#preview" class="btn-link btn-preview-invitation" data-theme="petal-motion">
+                Preview ↗
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 4: Olive Vow -->
+        <article class="catalog-card" data-category="cetak-premium" data-style="botanical" data-price="8500" data-name="Olive Vow">
+          <div class="catalog-card-image">
+            <img src="assets/img/cat_olive_vow.jpg" alt="Olive Vow Cetak Premium" width="444" height="284" loading="lazy" decoding="async">
+          </div>
+          <div class="catalog-card-body">
+            <span class="cat-badge">CETAK PREMIUM</span>
+            <h2 class="product-name">Olive Vow</h2>
+            <div class="product-price">Rp8.500 / pcs</div>
+            <div class="catalog-card-actions">
+              <a href="pengguna/checkout.php?design=Olive+Vow&id=4" class="btn btn-primary">
+                Pilih & pesan
+              </a>
+              <a href="#preview" class="btn-link btn-preview-invitation" data-theme="olive-vow">
+                Preview ↗
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 5: Kirana Paper -->
+        <article class="catalog-card" data-category="cetak-biasa" data-style="minimalist" data-price="3500" data-name="Kirana Paper">
+          <div class="catalog-card-image">
+            <img src="assets/img/cat_kirana_paper.jpg" alt="Kirana Paper Cetak Biasa" width="444" height="284" loading="lazy" decoding="async">
+          </div>
+          <div class="catalog-card-body">
+            <span class="cat-badge">CETAK BIASA</span>
+            <h2 class="product-name">Kirana Paper</h2>
+            <div class="product-price">Rp3.500 / pcs</div>
+            <div class="catalog-card-actions">
+              <a href="pengguna/checkout.php?design=Kirana+Paper&id=5" class="btn btn-primary">
+                Pilih & pesan
+              </a>
+              <a href="#preview" class="btn-link btn-preview-invitation" data-theme="kirana-paper">
+                Preview ↗
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 6: Garden Serenade -->
+        <article class="catalog-card" data-category="website" data-style="botanical" data-price="299000" data-name="Garden Serenade">
+          <div class="catalog-card-image">
+            <img src="assets/img/cat_garden_serenade.jpg" alt="Garden Serenade Website Undangan" width="444" height="284" loading="lazy" decoding="async">
+          </div>
+          <div class="catalog-card-body">
+            <span class="cat-badge">WEBSITE UNDANGAN</span>
+            <h2 class="product-name">Garden Serenade</h2>
+            <div class="product-price">Rp299.000</div>
+            <div class="catalog-card-actions">
+              <a href="pengguna/checkout.php?design=Garden+Serenade&id=6" class="btn btn-primary">
+                Pilih & pesan
+              </a>
+              <a href="#preview" class="btn-link btn-preview-invitation" data-theme="garden-serenade">
+                Preview ↗
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Bottom Banner -->
+      <div class="cta-box-sage">
+        <div>
+          <h3>Belum menemukan desain yang tepat?</h3>
+          <p>Ceritakan ide Anda. Kita rangkai arah desainnya bersama.</p>
+        </div>
+        <div>
+          <a href="https://wa.me/6281928719607?text=Halo%20Nimantra%20Studio,%20saya%20ingin%20konsultasi%20kustom%20desain%20undangan." target="_blank" class="btn btn-primary btn-pill">
+            Konsultasi gratis
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top-grid">
+        <div class="footer-col footer-brand">
+          <a href="index.html" class="brand-logo" style="margin-bottom: 8px;">
+            <img src="assets/img/logo_nimantra_baru.png" alt="Nimantra Studio Logo" class="brand-img" width="40" height="40">
+            <span class="brand-name">nimantra studio</span>
+          </a>
+          <p>Undangan personal, untuk momen yang tak tergantikan. Digital dan cetak, dirangkai di Bogor.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Jelajahi studio</h4>
+          <ul class="footer-links">
+            <li><a href="katalog.html">Katalog undangan</a></li>
+            <li><a href="index.html#paket-harga">Paket & harga</a></li>
+            <li><a href="index.html#cara-pesan">Cara memesan</a></li>
+            <li><a href="index.html#portofolio">Portofolio</a></li>
+            <li><a href="index.html#faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Tetap terhubung</h4>
+          <ul class="footer-contact-list">
+            <li>WhatsApp: +62 819-2871-9607</li>
+            <li>nimantrastudio12@gmail.com</li>
+            <li>Instagram: @nimantra.studio</li>
+            <li>TikTok: @nimantrastudio</li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Kunjungi & sapa kami</h4>
+          <div class="footer-visit">
+            <p>Jalan Barokah No.06, Wanaherang, Kec. Gn.Putri, Kabupaten Bogor, Jawa Barat 16965</p>
+            <p style="margin-top: 6px;">08.00 - 17.00 WIB</p>
+            <p class="note">Kunjungan fisik harap membuat janji temu via WhatsApp</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 Nimantra Studio. Hak cipta dilindungi undang-undang.</div>
+        <div class="footer-bottom-links">
+          <a href="#">Kebijakan privasi</a>
+          <span>·</span>
+          <a href="#">Syarat & ketentuan</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp -->
+  <a href="https://wa.me/6281928719607?text=Halo%20Nimantra%20Studio,%20saya%20ingin%20konsultasi%20mengenai%20katalog." class="floating-whatsapp" target="_blank">
+    <svg viewBox="0 0 24 24">
+      <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+    </svg>
+    <span>Tanya Kami</span>
+  </a>
+
+  <!-- Interactive Modal Preview -->
+  <div class="modal-overlay" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="modalThemeName">
+    <div class="modal-container">
+      <button class="modal-close" id="modalClose" aria-label="Tutup preview">&times;</button>
+      <div class="modal-body">
+        <span class="eyebrow" id="modalBadge">WEBSITE UNDANGAN</span>
+        <h2 class="section-title" id="modalThemeName" style="font-size: 1.85rem; margin-bottom: 20px;">Sage Reverie</h2>
+
+        <div class="phone-mockup">
+          <div class="phone-screen">
+            <div class="badge-mini">THE WEDDING OF</div>
+            <h3 id="modalTitle">Nadia & Farhan</h3>
+            <p class="date-mini">20 Desember 2026</p>
+            <img id="modalCoverImg" src="assets/img/cat_sage_reverie.jpg" alt="Preview tema undangan" class="invite-card-img" decoding="async">
+            <p style="font-size: 0.75rem; color: var(--color-text-body); margin-bottom: 12px;">
+              Gedung Puri Begawan, Kota Bogor
+            </p>
+            <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 10px;">
+              <button type="button" class="btn btn-primary btn-pill" id="btnToggleMusic" style="font-size: 0.72rem; padding: 6px 14px;">
+                ▶ Putar Musik
+              </button>
+            </div>
+            <div id="musicStatus" style="font-size: 0.7rem; color: var(--color-eyebrow); font-style: italic;">
+              Memutar instrumen piano romantis
+            </div>
+          </div>
+        </div>
+
+        <a href="https://wa.me/6281928719607?text=Halo%20Nimantra%20Studio,%20saya%20ingin%20pesan%20desain%20ini." target="_blank" class="btn btn-primary" style="width: 100%;">
+          Pesan Tema Ini via WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/main.js?v=20261217a"></script>
+  <script src="node_modules/lenis/dist/lenis.min.js" defer></script>
+  <script src="node_modules/gsap/dist/gsap.min.js" defer></script>
+  <script src="node_modules/gsap/dist/ScrollTrigger.min.js" defer></script>
+  <script src="assets/js/motion.js?v=20261217a" defer></script>
+  <script src="assets/js/animations.js?v=20261217a" defer></script>
+  <script>
+    // Live filter and search for catalog.html
+    const searchInput = document.getElementById('catalogSearch');
+    const filterPills = document.querySelectorAll('.filter-pill');
+    const styleSelect = document.getElementById('filterStyle');
+    const sortSelect = document.getElementById('sortBy');
+    const cards = Array.from(document.querySelectorAll('.catalog-card'));
+    const countText = document.getElementById('catalogCountText');
+
+    let currentFilter = 'all';
+
+    function applyFilters() {
+      const query = (searchInput.value || '').toLowerCase().trim();
+      const style = styleSelect.value;
+      let visibleCount = 0;
+      const visibleCards = [];
+
+      cards.forEach(card => {
+        const cat = card.getAttribute('data-category');
+        const cardStyle = card.getAttribute('data-style');
+        const name = (card.getAttribute('data-name') || '').toLowerCase();
+        
+        const matchCategory = (currentFilter === 'all' || cat === currentFilter);
+        const matchStyle = (style === 'all' || cardStyle === style);
+        const matchQuery = (!query || name.includes(query) || cat.includes(query));
+
+        if (matchCategory && matchStyle && matchQuery) {
+          card.style.display = 'flex';
+          visibleCards.push(card);
+          visibleCount++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      if (countText) {
+        countText.textContent = `${visibleCount} desain ditampilkan · Harga contoh studio`;
+      }
+
+      // Smooth Motion entrance animation on filter transition
+      if (typeof window.animateMotionCardsEntrance === 'function' && visibleCards.length) {
+        window.animateMotionCardsEntrance(visibleCards);
+      }
+    }
+
+    filterPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        filterPills.forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        currentFilter = pill.getAttribute('data-filter');
+        applyFilters();
+      });
+    });
+
+    if (searchInput) searchInput.addEventListener('input', applyFilters);
+    if (styleSelect) styleSelect.addEventListener('change', applyFilters);
+
+    if (sortSelect) {
+      sortSelect.addEventListener('change', () => {
+        const grid = document.getElementById('catalogGrid');
+        const val = sortSelect.value;
+        const sorted = [...cards];
+
+        if (val === 'price-asc') {
+          sorted.sort((a, b) => parseInt(a.getAttribute('data-price')) - parseInt(b.getAttribute('data-price')));
+        } else if (val === 'price-desc') {
+          sorted.sort((a, b) => parseInt(b.getAttribute('data-price')) - parseInt(a.getAttribute('data-price')));
+        }
+
+        sorted.forEach(c => grid.appendChild(c));
+      });
+    }
+
+    // Check URL parameters for preset filter after deferred animation scripts initialize
+    const applyPresetFilter = () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const preset = urlParams.get('filter');
+      if (preset) {
+        const matchPill = document.querySelector(`.filter-pill[data-filter*="${preset}"]`);
+        if (matchPill) matchPill.click();
+      }
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', applyPresetFilter);
+    } else {
+      applyPresetFilter();
+    }
+  </script>
+  <!-- Modal Pilihan Peran Masuk (Pengguna, Editor, Admin) -->
+  <div id="loginRoleModal" class="login-role-modal" style="display: none;">
+    <div class="login-role-card">
+      <button type="button" class="login-role-close" onclick="closeLoginRoleModal()" aria-label="Tutup pilihan masuk">✕</button>
+
+      <div class="login-role-header">
+        <img src="assets/img/logo_nimantra_baru.png" alt="Nimantra Logo" class="login-role-logo" width="46" height="46">
+        <h3 class="login-role-title">Masuk ke Studio</h3>
+        <p class="login-role-subtitle">Pilih ruang kerja atau akun yang ingin Anda tuju:</p>
+      </div>
+
+      <div class="login-role-list">
+        <!-- Option 1: Pengguna / Pelanggan -->
+        <a href="masuk.html?role=pengguna" class="login-role-option login-role-option--pengguna">
+          <div class="login-role-option-main">
+            <div class="login-role-badge" aria-hidden="true">👤</div>
+            <div>
+              <div class="login-role-name">Masuk sebagai Pengguna</div>
+              <div class="login-role-desc">Pesanan, draft &amp; kustomisasi</div>
+            </div>
+          </div>
+          <span class="login-role-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <!-- Option 2: Editor Atelier -->
+        <a href="masuk.html?role=editor" class="login-role-option login-role-option--editor">
+          <div class="login-role-option-main">
+            <div class="login-role-badge" aria-hidden="true">✒️</div>
+            <div>
+              <div class="login-role-name">Masuk sebagai Editor</div>
+              <div class="login-role-desc">Antrean revisi &amp; cetak</div>
+            </div>
+          </div>
+          <span class="login-role-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <!-- Option 3: Admin Studio -->
+        <a href="masuk.html?role=admin" class="login-role-option login-role-option--admin">
+          <div class="login-role-option-main">
+            <div class="login-role-badge" aria-hidden="true">⚙️</div>
+            <div>
+              <div class="login-role-name">Masuk sebagai Admin</div>
+              <div class="login-role-desc">Manajemen &amp; laporan studio</div>
+            </div>
+          </div>
+          <span class="login-role-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="login-role-footer">
+        <a href="masuk.html" class="login-role-footer-link">
+          Masuk dengan email &amp; kata sandi di formulir login →
+        </a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+

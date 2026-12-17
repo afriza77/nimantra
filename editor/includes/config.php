@@ -1,0 +1,442 @@
+<?php
+/**
+ * NIMANTRA STUDIO - Editor Database & Session Configuration
+ * Ruang Editor Nimantra Studio (Rani Pratiwi)
+ */
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+date_default_timezone_set('Asia/Jakarta');
+
+if (!defined('DB_HOST')) define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
+if (!defined('DB_PORT')) define('DB_PORT', getenv('DB_PORT') ?: '3306');
+if (!defined('DB_NAME')) define('DB_NAME', getenv('DB_NAME') ?: 'db_nimantra');
+if (!defined('DB_USER')) define('DB_USER', getenv('DB_USER') ?: 'root');
+if (!defined('DB_PASS')) define('DB_PASS', getenv('DB_PASS') !== false ? getenv('DB_PASS') : '');
+
+// Wajib login sebagai editor untuk mengakses Dashboard Editor
+if (empty($_SESSION['editor_user']) || ($_SESSION['role'] ?? '') !== 'editor') {
+    header('Location: ../masuk.html?role=editor&auth_required=1');
+    exit;
+}
+
+// Fallback Mock Dataset strictly matching the 8 Mockup Tasks for Rani
+function get_fallback_editor_orders() {
+    return [
+        1 => [
+            'id_pesanan' => 1,
+            'no_pesanan' => 'NMT-2026-0248',
+            'kode_singkat' => '0248',
+            'id_user' => 5,
+            'id_desain' => 1,
+            'id_editor' => 2,
+            'nama_pelanggan' => 'Nadia Amalia',
+            'nama_mempelai' => 'Nadia & Farhan',
+            'no_whatsapp' => '+6281212345678',
+            'email' => 'nadia.amalia@gmail.com',
+            'tanggal_acara' => '2026-12-20',
+            'waktu_acara' => '11.00-14.00 WIB',
+            'lokasi_acara' => 'Gedung Puri Begawan, Bogor',
+            'jenis_produk' => 'Digital · Website',
+            'kategori_produk' => 'website',
+            'paket_nama' => 'Website Signature',
+            'gambar_desain' => 'cat_sage_reverie.jpg',
+            'jumlah' => 1,
+            'subtotal' => 249000.00,
+            'biaya_layanan' => 2500.00,
+            'biaya_ongkir' => 0.00,
+            'total_harga' => 251500.00,
+            'status_pembayaran' => 'Lunas',
+            'status_produksi' => 'Menunggu persetujuan',
+            'progres_persen' => 75,
+            'tahap_editor' => 'Revisi 2',
+            'prioritas' => 'Tinggi',
+            'catatan_revisi' => 'Mohon jam resepsi menjadi 11.00-14.00 WIB dan ganti foto sampul dengan foto nomor 3.',
+            'slug_undangan' => 'undangan.nimantra/nadia-farhan',
+            'tipografi_judul' => 'Cormorant Garamond · 54 px',
+            'warna_tema' => '#4F6550',
+            'foto_sampul' => 'foto-prewedding-03.jpg',
+            'musik_latar' => 'Piano romantis.mp3',
+            'deadline_draft' => '24 Okt · 15.00',
+            'deadline_full' => '24 Okt 2026, 15.00 WIB',
+            'tab_kategori' => 'revisi', // 'semua', 'revisi', 'proses', 'produksi'
+            'aksi_label' => 'Buka pekerjaan ↗',
+            'tgl_pesanan' => '2026-10-18 14:32:00',
+            'metode_bayar' => 'QRIS',
+            'referensi_bayar' => 'NMT-PAY-0248',
+            'no_invoice' => 'INV/2026/1018/0248',
+            'catatan_admin' => 'Paket Signature termasuk 2 revisi. Pantau persetujuan pelanggan sebelum penerbitan.'
+        ],
+        2 => [
+            'id_pesanan' => 2,
+            'no_pesanan' => 'NMT-2026-0250',
+            'kode_singkat' => '0250',
+            'id_user' => 9,
+            'id_desain' => 4,
+            'id_editor' => 2,
+            'nama_pelanggan' => 'Alya Putri',
+            'nama_mempelai' => 'Alya & Rizky',
+            'no_whatsapp' => '+6281233445566',
+            'email' => 'alya.putri@gmail.com',
+            'tanggal_acara' => '2026-11-28',
+            'waktu_acara' => '10.00-13.00 WIB',
+            'lokasi_acara' => 'Hotel Salak The Heritage, Bogor',
+            'jenis_produk' => 'Cetak premium · 150',
+            'kategori_produk' => 'cetak_premium',
+            'paket_nama' => 'Premium · 150 pcs',
+            'gambar_desain' => 'cat_olive_vow.jpg',
+            'jumlah' => 150,
+            'subtotal' => 1275000.00,
+            'biaya_layanan' => 2000.00,
+            'biaya_ongkir' => 0.00,
+            'total_harga' => 1277000.00,
+            'status_pembayaran' => 'Lunas',
+            'status_produksi' => 'QC akhir',
+            'progres_persen' => 85,
+            'tahap_editor' => 'QC proof',
+            'prioritas' => 'Tinggi',
+            'catatan_revisi' => 'Pengecekan kualitas foil emas dan stempel lilin segel.',
+            'slug_undangan' => 'undangan.nimantra/alya-rizky',
+            'tipografi_judul' => 'Cormorant Garamond · 50 px',
+            'warna_tema' => '#C2AA8C',
+            'foto_sampul' => 'cat_olive_vow.jpg',
+            'musik_latar' => 'Melodi klasik.mp3',
+            'deadline_draft' => '24 Okt · 16.00',
+            'deadline_full' => '24 Okt 2026, 16.00 WIB',
+            'tab_kategori' => 'produksi',
+            'aksi_label' => 'Periksa ↗',
+            'tgl_pesanan' => '2026-10-21 09:10:00',
+            'metode_bayar' => 'GoPay',
+            'referensi_bayar' => 'NMT-PAY-0250',
+            'no_invoice' => 'INV/2026/1021/0250',
+            'catatan_admin' => 'Proses cetak selesai, dalam pengecekan wax seal.'
+        ],
+        3 => [
+            'id_pesanan' => 3,
+            'no_pesanan' => 'NMT-2026-0252',
+            'kode_singkat' => '0252',
+            'id_user' => 10,
+            'id_desain' => 3,
+            'id_editor' => 2,
+            'nama_pelanggan' => 'Salma Azizah',
+            'nama_mempelai' => 'Salma & Dimas',
+            'no_whatsapp' => '+6281277889900',
+            'email' => 'salma.azizah@gmail.com',
+            'tanggal_acara' => '2026-11-15',
+            'waktu_acara' => '09.00-12.00 WIB',
+            'lokasi_acara' => 'Braja Mustika Hotel, Bogor',
+            'jenis_produk' => 'Video simple',
+            'kategori_produk' => 'video',
+            'paket_nama' => 'Video simple',
+            'gambar_desain' => 'cat_petal_motion.jpg',
+            'jumlah' => 1,
+            'subtotal' => 99000.00,
+            'biaya_layanan' => 2500.00,
+            'biaya_ongkir' => 0.00,
+            'total_harga' => 101500.00,
+            'status_pembayaran' => 'Lunas',
+            'status_produksi' => 'Draft awal',
+            'progres_persen' => 40,
+            'tahap_editor' => 'Draft awal',
+            'prioritas' => 'Normal',
+            'catatan_revisi' => 'Pelanggan minta lagu background akustik piano lembut.',
+            'slug_undangan' => 'undangan.nimantra/salma-dimas',
+            'tipografi_judul' => 'Plus Jakarta Sans · 48 px',
+            'warna_tema' => '#4F6550',
+            'foto_sampul' => 'cat_petal_motion.jpg',
+            'musik_latar' => 'Akustik lembut.mp3',
+            'deadline_draft' => '24 Okt · 17.00',
+            'deadline_full' => '24 Okt 2026, 17.00 WIB',
+            'tab_kategori' => 'proses',
+            'aksi_label' => 'Lanjutkan ↗',
+            'tgl_pesanan' => '2026-10-22 13:40:00',
+            'metode_bayar' => 'QRIS',
+            'referensi_bayar' => 'NMT-PAY-0252',
+            'no_invoice' => 'INV/2026/1022/0252',
+            'catatan_admin' => 'Pelanggan minta animasi transisi kelopak bunga.'
+        ],
+        4 => [
+            'id_pesanan' => 4,
+            'no_pesanan' => 'NMT-2026-0254',
+            'kode_singkat' => '0254',
+            'id_user' => 8,
+            'id_desain' => 5,
+            'id_editor' => 2,
+            'nama_pelanggan' => 'Intan Permata',
+            'nama_mempelai' => 'Intan & Bagas',
+            'no_whatsapp' => '+6281355667788',
+            'email' => 'intan.bagas@gmail.com',
+            'tanggal_acara' => '2026-12-10',
+            'waktu_acara' => '11.00-14.00 WIB',
+            'lokasi_acara' => 'IPB Convention Center, Bogor',
+            'jenis_produk' => 'Cetak biasa · 300',
+            'kategori_produk' => 'cetak_biasa',
+            'paket_nama' => 'Biasa · 300 pcs',
+            'gambar_desain' => 'cat_kirana_paper.jpg',
+            'jumlah' => 300,
+            'subtotal' => 1050000.00,
+            'biaya_layanan' => 2500.00,
+            'biaya_ongkir' => 0.00,
+            'total_harga' => 1052500.00,
+            'status_pembayaran' => 'Lunas',
+            'status_produksi' => 'Draft awal',
+            'progres_persen' => 30,
+            'tahap_editor' => 'Layout',
+            'prioritas' => 'Normal',
+            'catatan_revisi' => 'Menyusun tata letak lipat dua art carton.',
+            'slug_undangan' => 'undangan.nimantra/intan-bagas',
+            'tipografi_judul' => 'Cormorant Garamond · 46 px',
+            'warna_tema' => '#7D6556',
+            'foto_sampul' => 'cat_kirana_paper.jpg',
+            'musik_latar' => null,
+            'deadline_draft' => '25 Okt · 12.00',
+            'deadline_full' => '25 Okt 2026, 12.00 WIB',
+            'tab_kategori' => 'proses',
+            'aksi_label' => 'Buka ↗',
+            'tgl_pesanan' => '2026-10-23 10:00:00',
+            'metode_bayar' => 'DANA',
+            'referensi_bayar' => 'NMT-PAY-0254',
+            'no_invoice' => 'INV/2026/1023/0254',
+            'catatan_admin' => 'Cetak art carton 260gsm doff.'
+        ],
+        5 => [
+            'id_pesanan' => 5,
+            'no_pesanan' => 'NMT-2026-0241',
+            'kode_singkat' => '0241',
+            'id_user' => 6,
+            'id_desain' => 1,
+            'id_editor' => 2,
+            'nama_pelanggan' => 'Rara Anindita',
+            'nama_mempelai' => 'Rara & Ilham',
+            'no_whatsapp' => '+6281298765432',
+            'email' => 'rara.anindita@gmail.com',
+            'tanggal_acara' => '2026-12-18',
+            'waktu_acara' => '10.00-13.00 WIB',
+            'lokasi_acara' => 'Bogor Valley Hotel',
+            'jenis_produk' => 'Digital · Website',
+            'kategori_produk' => 'website',
+            'paket_nama' => 'Website Signature',
+            'gambar_desain' => 'cat_sage_reverie.jpg',
+            'jumlah' => 1,
+            'subtotal' => 249000.00,
+            'biaya_layanan' => 2500.00,
+            'biaya_ongkir' => 0.00,
+            'total_harga' => 251500.00,
+            'status_pembayaran' => 'Lunas',
+            'status_produksi' => 'Menunggu persetujuan',
+            'progres_persen' => 65,
+            'tahap_editor' => 'Revisi 1',
+            'prioritas' => 'Normal',
+            'catatan_revisi' => 'Tolong tambahkan nomor rekening kedua untuk amplop digital.',
+            'slug_undangan' => 'undangan.nimantra/rara-ilham',
+            'tipografi_judul' => 'Cormorant Garamond · 54 px',
+            'warna_tema' => '#4F6550',
+            'foto_sampul' => 'cat_sage_reverie.jpg',
+            'musik_latar' => 'Canon in D.mp3',
+            'deadline_draft' => '25 Okt · 16.00',
+            'deadline_full' => '25 Okt 2026, 16.00 WIB',
+            'tab_kategori' => 'revisi',
+            'aksi_label' => 'Buka ↗',
+            'tgl_pesanan' => '2026-10-15 11:20:00',
+            'metode_bayar' => 'QRIS',
+            'referensi_bayar' => 'NMT-PAY-0241',
+            'no_invoice' => 'INV/2026/1015/0241',
+            'catatan_admin' => 'Revisi minor nomor rekening BCA & Mandiri.'
+        ],
+        6 => [
+            'id_pesanan' => 6,
+            'no_pesanan' => 'NMT-2026-0238',
+            'kode_singkat' => '0238',
+            'id_user' => 11,
+            'id_desain' => 4,
+            'id_editor' => 2,
+            'nama_pelanggan' => 'Fitriani',
+            'nama_mempelai' => 'Fitri & Aditya',
+            'no_whatsapp' => '+6281399887766',
+            'email' => 'fitri.aditya@gmail.com',
+            'tanggal_acara' => '2026-12-28',
+            'waktu_acara' => '10.00-14.00 WIB',
+            'lokasi_acara' => 'The Alana Hotel, Sentul Bogor',
+            'jenis_produk' => 'Cetak premium · 200',
+            'kategori_produk' => 'cetak_premium',
+            'paket_nama' => 'Premium · 200 pcs',
+            'gambar_desain' => 'cat_olive_vow.jpg',
+            'jumlah' => 200,
+            'subtotal' => 1700000.00,
+            'biaya_layanan' => 2500.00,
+            'biaya_ongkir' => 0.00,
+            'total_harga' => 1702500.00,
+            'status_pembayaran' => 'Lunas',
+            'status_produksi' => 'QC akhir',
+            'progres_persen' => 90,
+            'tahap_editor' => 'Siap cetak',
+            'prioritas' => 'Normal',
+            'catatan_revisi' => 'Proof layout disetujui, siap masuk mesin cetak & hotprint gold foil.',
+            'slug_undangan' => 'undangan.nimantra/fitri-aditya',
+            'tipografi_judul' => 'Cormorant Garamond · 52 px',
+            'warna_tema' => '#C2AA8C',
+            'foto_sampul' => 'cat_olive_vow.jpg',
+            'musik_latar' => null,
+            'deadline_draft' => '26 Okt · 10.00',
+            'deadline_full' => '26 Okt 2026, 10.00 WIB',
+            'tab_kategori' => 'produksi',
+            'aksi_label' => 'Antrean ↗',
+            'tgl_pesanan' => '2026-10-12 14:00:00',
+            'metode_bayar' => 'QRIS',
+            'referensi_bayar' => 'NMT-PAY-0238',
+            'no_invoice' => 'INV/2026/1012/0238',
+            'catatan_admin' => 'Cetak linen dengan custom monogram foil emas.'
+        ],
+        7 => [
+            'id_pesanan' => 7,
+            'no_pesanan' => 'NMT-2026-0235',
+            'kode_singkat' => '0235',
+            'id_user' => 12,
+            'id_desain' => 5,
+            'id_editor' => 2,
+            'nama_pelanggan' => 'Annisa Larasati',
+            'nama_mempelai' => 'Nisa & Fajar',
+            'no_whatsapp' => '+6281244556677',
+            'email' => 'nisa.fajar@gmail.com',
+            'tanggal_acara' => '2026-12-05',
+            'waktu_acara' => '11.00-13.00 WIB',
+            'lokasi_acara' => 'Novotel Golf Resort, Bogor',
+            'jenis_produk' => 'Cetak biasa · 100',
+            'kategori_produk' => 'cetak_biasa',
+            'paket_nama' => 'Biasa · 100 pcs',
+            'gambar_desain' => 'cat_kirana_paper.jpg',
+            'jumlah' => 100,
+            'subtotal' => 350000.00,
+            'biaya_layanan' => 2500.00,
+            'biaya_ongkir' => 0.00,
+            'total_harga' => 352500.00,
+            'status_pembayaran' => 'Lunas',
+            'status_produksi' => 'QC akhir',
+            'progres_persen' => 95,
+            'tahap_editor' => 'Siap finishing',
+            'prioritas' => 'Normal',
+            'catatan_revisi' => 'Proses cetak selesai, lanjut potong lengkung dan pemasangan plastik.',
+            'slug_undangan' => 'undangan.nimantra/nisa-fajar',
+            'tipografi_judul' => 'Plus Jakarta Sans · 44 px',
+            'warna_tema' => '#4F6550',
+            'foto_sampul' => 'cat_kirana_paper.jpg',
+            'musik_latar' => null,
+            'deadline_draft' => '26 Okt · 13.00',
+            'deadline_full' => '26 Okt 2026, 13.00 WIB',
+            'tab_kategori' => 'produksi',
+            'aksi_label' => 'Antrean ↗',
+            'tgl_pesanan' => '2026-10-10 16:30:00',
+            'metode_bayar' => 'DANA',
+            'referensi_bayar' => 'NMT-PAY-0235',
+            'no_invoice' => 'INV/2026/1010/0235',
+            'catatan_admin' => 'Cetak art carton 100 lembar.'
+        ],
+        8 => [
+            'id_pesanan' => 8,
+            'no_pesanan' => 'NMT-2026-0257',
+            'kode_singkat' => '0257',
+            'id_user' => 7,
+            'id_desain' => 2,
+            'id_editor' => 2,
+            'nama_pelanggan' => 'Dinda Safira',
+            'nama_mempelai' => 'Dinda & Arif',
+            'no_whatsapp' => '+6281311223344',
+            'email' => 'dinda.safira@gmail.com',
+            'tanggal_acara' => '2026-11-22',
+            'waktu_acara' => '10.00-13.00 WIB',
+            'lokasi_acara' => 'Royal Tulip Gunung Geulis, Bogor',
+            'jenis_produk' => 'Digital · Grafis',
+            'kategori_produk' => 'grafis',
+            'paket_nama' => 'Grafis undangan',
+            'gambar_desain' => 'cat_ivory_letter.jpg',
+            'jumlah' => 1,
+            'subtotal' => 129000.00,
+            'biaya_layanan' => 2500.00,
+            'biaya_ongkir' => 0.00,
+            'total_harga' => 131500.00,
+            'status_pembayaran' => 'Lunas',
+            'status_produksi' => 'Brief diterima',
+            'progres_persen' => 10,
+            'tahap_editor' => 'Brief diterima',
+            'prioritas' => 'Normal',
+            'catatan_revisi' => 'Brief diterima dari pelanggan, menunggu draft layout awal.',
+            'slug_undangan' => 'undangan.nimantra/dinda-arif',
+            'tipografi_judul' => 'Cormorant Garamond · 52 px',
+            'warna_tema' => '#4F6550',
+            'foto_sampul' => 'cat_ivory_letter.jpg',
+            'musik_latar' => null,
+            'deadline_draft' => '27 Okt · 14.00',
+            'deadline_full' => '27 Okt 2026, 14.00 WIB',
+            'tab_kategori' => 'proses',
+            'aksi_label' => 'Mulai ↗',
+            'tgl_pesanan' => '2026-10-24 08:30:00',
+            'metode_bayar' => 'QRIS',
+            'referensi_bayar' => 'NMT-PAY-0257',
+            'no_invoice' => 'INV/2026/1024/0257',
+            'catatan_admin' => 'Konsep warna sage green dan gold dust.'
+        ]
+    ];
+}
+
+function get_fallback_activities($id_pesanan = 1) {
+    return [
+        ['waktu' => '24 Okt · 09.10', 'aktivitas' => 'Draft revisi 2 dikirim', 'oleh' => 'Rani'],
+        ['waktu' => '24 Okt · 08.45', 'aktivitas' => 'Permintaan revisi masuk', 'oleh' => 'Nadia'],
+        ['waktu' => '22 Okt · 10.15', 'aktivitas' => 'Draft awal dikirim', 'oleh' => 'Rani'],
+        ['waktu' => '21 Okt · 15.40', 'aktivitas' => 'Brief lengkap diterima', 'oleh' => 'Nadia'],
+        ['waktu' => '18 Okt · 14.32', 'aktivitas' => 'Pembayaran diverifikasi', 'oleh' => 'Alya']
+    ];
+}
+
+function get_fallback_versions($id_pesanan = 1) {
+    return [
+        [
+            'id_versi' => 3,
+            'nomor_versi' => 'v2.0 - Revisi 2 (Tersimpan 09.42)',
+            'keterangan' => 'Update jam resepsi 11.00-14.00 WIB & ganti foto sampul prewedding 03',
+            'waktu' => '24 Okt 2026, 09.42 WIB',
+            'editor' => 'Rani Pratiwi'
+        ],
+        [
+            'id_versi' => 2,
+            'nomor_versi' => 'v1.1 - Revisi 1',
+            'keterangan' => 'Penyesuaian teks kutipan dan font Cormorant Garamond 54px',
+            'waktu' => '23 Okt 2026, 16.40 WIB',
+            'editor' => 'Rani Pratiwi'
+        ],
+        [
+            'id_versi' => 1,
+            'nomor_versi' => 'v1.0 - Draft Awal',
+            'keterangan' => 'Penyusunan tata letak awal sesuai brief pelanggan',
+            'waktu' => '22 Okt 2026, 10.15 WIB',
+            'editor' => 'Rani Pratiwi'
+        ]
+    ];
+}
+
+if (!function_exists('getDB')) {
+    function getDB() {
+        static $pdo = null;
+        static $connectionAttempted = false;
+
+        if ($pdo === null && !$connectionAttempted) {
+            $connectionAttempted = true;
+            $dsn = "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=utf8mb4";
+            $options = [
+                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES   => false,
+                PDO::ATTR_TIMEOUT            => 2
+            ];
+            try {
+                $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+            } catch (PDOException $e) {
+                // Keep $pdo = null, will gracefully use full mock repository
+                $pdo = null;
+            }
+        }
+        return $pdo;
+    }
+}

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#384A38">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Masuk ke Akun — Nimantra Studio</title>
+  <meta name="description" content="Masuk ke studio Nimantra Studio untuk melanjutkan merangkai undangan, memantau progres pesanan, dan menyimpan detail hari bahagia Anda.">
+  
+  <!-- Favicon Official Monogram -->
+  <link rel="icon" type="image/png" href="assets/img/logo_nimantra_baru.png">
+
+  <!-- Fonts Preconnect & Stylesheet -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="node_modules/lenis/dist/lenis.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261217a">
+</head>
+<body class="auth-page">
+
+  <!-- Top Announcement Bar -->
+  <div class="top-bar">
+    02 / PUBLIK · MASUK KE STUDIO NIMANTRA
+  </div>
+
+  <div class="container auth-page-container">
+    <div class="auth-split-layout">
+      <!-- Left Visual Card (Proporsional & Centered - Sesuai Task 5) -->
+      <div class="auth-visual-wrap auth-visual-card">
+        <img src="assets/img/login_stationery_clean.jpg" alt="Nimantra Studio Wedding Stationery Atelier" width="432" height="440" class="auth-visual-bg" decoding="async">
+        
+        <!-- Centered Proportional Box (Task 5: Proporsional, font heading pas, di tengah vertikal & horizontal) -->
+        <div class="auth-visual-overlay">
+          <div class="auth-visual-eyebrow">SETIAP CERITA DIMULAI DARI SINI</div>
+          <h2 class="auth-visual-heading">Senang menyambut<br>Anda kembali.</h2>
+          <p class="auth-visual-desc">Lanjutkan merangkai undangan, lihat progres pesanan, dan simpan setiap detail hari bahagia Anda.</p>
+        </div>
+      </div>
+
+      <!-- Right Form Card (Balanced Height & Aligned - Sesuai File Nomor 2) -->
+      <div class="auth-card-box">
+        <div style="margin-bottom: 18px;">
+          <a href="index.html" class="brand-logo" style="margin-bottom: 16px;">
+            <img src="assets/img/logo_nimantra_baru.png" alt="Nimantra Studio Logo" class="brand-img" width="38" height="38">
+            <span class="brand-name">nimantra studio</span>
+          </a>
+          <h1 class="section-title auth-heading-lg">Masuk ke akun Anda</h1>
+          <p class="section-desc auth-sub-lead">Satu ruang untuk semua cerita bahagia Anda.</p>
+
+          <!-- Role Selector Tabs (Pilihan Peran Masuk 1-Klik Akses) -->
+          <div style="margin-bottom: 16px;">
+            <label class="role-tabs-label">PILIH PERAN MASUK (1-KLIK AKSES)</label>
+            <div class="role-tabs-grid">
+              <button type="button" class="role-tab-btn" id="roleTabPengguna" onclick="setRole('pengguna')" style="border: 1.5px solid #384A38; background: #EBF1EA; color: #2E5B35; font-weight: 600;">
+                👤 Pengguna
+              </button>
+              <button type="button" class="role-tab-btn" id="roleTabEditor" onclick="setRole('editor')" style="border: 1px solid #DCD6CA; background: #FFFFFF; color: #2D3D2D; font-weight: 500;">
+                ✒️ Editor
+              </button>
+              <button type="button" class="role-tab-btn" id="roleTabAdmin" onclick="setRole('admin')" style="border: 1px solid #DCD6CA; background: #FFFFFF; color: #2D3D2D; font-weight: 500;">
+                ⚙️ Admin
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert Pendaftaran Berhasil -->
+        <div id="regSuccessBanner" style="display: none; background: #EDF5EC; border: 1px solid #C4DDC1; color: #2E5B35; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 0.86rem; align-items: center; gap: 10px;">
+          <span style="font-size: 1.15rem; font-weight: bold;">✓</span>
+          <div><strong>Pendaftaran berhasil!</strong> Akun Anda telah tersimpan di database. Silakan masuk.</div>
+        </div>
+
+        <!-- Alert Reset Password Berhasil -->
+        <div id="resetSuccessBanner" style="display: none; background: #EDF5EC; border: 1px solid #C4DDC1; color: #2E5B35; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 0.86rem; align-items: center; gap: 10px;">
+          <span style="font-size: 1.15rem; font-weight: bold;">✓</span>
+          <div><strong>Password berhasil diatur ulang!</strong> Akun Anda telah diperbarui di database. Silakan masuk dengan password baru Anda.</div>
+        </div>
+
+        <!-- Alert Login Gagal -->
+        <div id="loginErrorBanner" style="display: none; background: #FDF2F2; border: 1px solid #F8B4B4; color: #9B1C1C; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 0.86rem; align-items: center; gap: 10px;">
+          <span style="font-size: 1.15rem; font-weight: bold;">✕</span>
+          <div><strong>Gagal masuk!</strong> Email/username atau password salah. Silakan periksa kembali.</div>
+        </div>
+
+        <!-- Alert Wajib Login -->
+        <div id="authRequiredBanner" style="display: none; background: #FFF8EB; border: 1px solid #F2D29B; color: #8A5316; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 0.86rem; align-items: center; gap: 10px;">
+          <span style="font-size: 1.15rem; font-weight: bold;">!</span>
+          <div><strong>Login diperlukan.</strong> Silakan masuk dengan akun Anda untuk mengakses dashboard.</div>
+        </div>
+
+        <!-- Alert Logout Berhasil -->
+        <div id="logoutSuccessBanner" style="display: none; background: #EDF5EC; border: 1px solid #C4DDC1; color: #2E5B35; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 0.86rem; align-items: center; gap: 10px;">
+          <span style="font-size: 1.15rem; font-weight: bold;">✓</span>
+          <div><strong>Berhasil keluar.</strong> Sesi akun Anda telah ditutup dengan aman.</div>
+        </div>
+
+        <form id="loginForm" method="POST" action="masuk.php" onsubmit="event.preventDefault(); doLogin();">
+          <input type="hidden" id="loginTargetRole" name="role" value="pengguna">
+
+          <div class="form-group">
+            <label for="loginEmail" class="form-label" id="lblEmail">Email atau username</label>
+            <input type="text" id="loginEmail" name="email" class="form-input" placeholder="nadia.amalia@gmail.com" required value="nadia.amalia@gmail.com">
+          </div>
+
+          <div class="form-group">
+            <label for="loginPassword" class="form-label">Password</label>
+            <div class="password-field-wrap">
+              <input type="password" id="loginPassword" name="password" class="form-input" placeholder="••••••••••••" required value="password123">
+              <button type="button" class="btn-toggle-pw" aria-label="Tampilkan password" title="Tampilkan/Sembunyikan password" onclick="togglePasswordVisibility()">
+                <svg class="eye-open" viewBox="0 0 24 24" style="width: 18px; height: 18px; stroke: #737B70; fill: none; stroke-width: 2;">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" style="display: none; width: 18px; height: 18px; stroke: #737B70; fill: none; stroke-width: 2;">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-form-meta">
+            <label class="auth-checkbox-label">
+              <input type="checkbox" checked class="auth-checkbox-input">
+              <span>Ingat saya</span>
+            </label>
+            <a href="lupa-password.php" id="linkForgotPassword" class="auth-forgot-link" onclick="openResetModal(event)">Lupa password?</a>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="btnSubmitMasuk" style="width: 100%; padding: 12px; margin-bottom: 14px; font-weight: 600;">
+            Masuk sebagai Pengguna →
+          </button>
+
+          <div style="text-align: center; margin-top: 14px; font-size: 0.88rem;">
+            <span style="color: var(--color-text-body);">Belum punya akun?</span>
+            <a href="daftar.php" style="color: var(--color-primary); font-weight: 600; margin-left: 4px;">Daftar sekarang ↗</a>
+          </div>
+
+          <div style="text-align: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--color-border-subtle); font-size: 0.84rem;">
+            <a href="index.html" style="color: var(--color-text-muted);">← Kembali ke beranda</a>
+            <div style="margin-top: 8px; color: var(--color-text-muted); font-size: 0.78rem;">
+              Butuh bantuan? WhatsApp <a href="https://wa.me/6281928719607" target="_blank" style="color: var(--color-primary); font-weight: 500;">081928719607</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/main.js?v=20261217a"></script>
+  <script src="node_modules/lenis/dist/lenis.min.js" defer></script>
+  <script src="node_modules/gsap/dist/gsap.min.js" defer></script>
+  <script src="node_modules/gsap/dist/ScrollTrigger.min.js" defer></script>
+  <script src="assets/js/animations.js?v=20261217a" defer></script>
+  <script>
+    function setRole(role) {
+      const tabPengguna = document.getElementById('roleTabPengguna');
+      const tabEditor = document.getElementById('roleTabEditor');
+      const tabAdmin = document.getElementById('roleTabAdmin');
+      const emailInput = document.getElementById('loginEmail');
+      const pwInput = document.getElementById('loginPassword');
+      const btnSubmit = document.getElementById('btnSubmitMasuk');
+      const targetRole = document.getElementById('loginTargetRole');
+
+      if (!tabPengguna || !tabEditor || !tabAdmin) return;
+
+      // Reset style semua tab
+      [tabPengguna, tabEditor, tabAdmin].forEach(t => {
+        t.style.border = '1px solid #DCD6CA';
+        t.style.background = '#FFFFFF';
+        t.style.color = '#2D3D2D';
+        t.style.fontWeight = '500';
+      });
+
+      targetRole.value = role;
+
+      if (role === 'editor') {
+        tabEditor.style.border = '1.5px solid #9A6628';
+        tabEditor.style.background = '#FAF0E4';
+        tabEditor.style.color = '#9A6628';
+        tabEditor.style.fontWeight = '600';
+        emailInput.value = 'rani.pratiwi@gmail.com';
+        pwInput.value = 'editor123';
+        btnSubmit.textContent = 'Masuk sebagai Editor →';
+      } else if (role === 'admin') {
+        tabAdmin.style.border = '1.5px solid #245892';
+        tabAdmin.style.background = '#E6EEF8';
+        tabAdmin.style.color = '#245892';
+        tabAdmin.style.fontWeight = '600';
+        emailInput.value = 'alya@nimantra.studio';
+        pwInput.value = 'admin123';
+        btnSubmit.textContent = 'Masuk sebagai Admin →';
+      } else {
+        tabPengguna.style.border = '1.5px solid #384A38';
+        tabPengguna.style.background = '#EBF1EA';
+        tabPengguna.style.color = '#2E5B35';
+        tabPengguna.style.fontWeight = '600';
+        emailInput.value = 'nadia.amalia@gmail.com';
+        pwInput.value = 'password123';
+        btnSubmit.textContent = 'Masuk sebagai Pengguna →';
+      }
+    }
+
+    function doLogin() {
+      const email = (document.getElementById('loginEmail').value || '').toLowerCase().trim();
+      const pw = (document.getElementById('loginPassword').value || '').trim();
+      let role = document.getElementById('loginTargetRole').value;
+
+      // Syarat login: harus melengkapi email dan password
+      if (!email || !pw) {
+        alert('Silakan lengkapi email dan password untuk masuk.');
+        return;
+      }
+
+      // Deteksi otomatis jika user mengetik kredensial peran lain
+      if (email.includes('admin') || email.includes('alya')) {
+        role = 'admin';
+      } else if (email.includes('editor') || email.includes('rani') || email.includes('dewi') || email.includes('fajar')) {
+        role = 'editor';
+      }
+
+      // Submit form ke masuk.php untuk mengatur session PHP & diarahkan ke dashboard masing-masing
+      const form = document.getElementById('loginForm');
+      document.getElementById('loginTargetRole').value = role;
+      form.submit();
+    }
+
+    function togglePasswordVisibility() {
+      const pwInput = document.getElementById('loginPassword');
+      const openEye = document.querySelector('.eye-open');
+      const closedEye = document.querySelector('.eye-closed');
+      if (pwInput.type === 'password') {
+        pwInput.type = 'text';
+        if (openEye) openEye.style.display = 'none';
+        if (closedEye) closedEye.style.display = 'block';
+      } else {
+        pwInput.type = 'password';
+        if (openEye) openEye.style.display = 'block';
+        if (closedEye) closedEye.style.display = 'none';
+      }
+    }
+
+    // Reset Password Modal Handlers
+    function openResetModal(e) {
+      if (e) e.preventDefault();
+      const currentEmail = document.getElementById('loginEmail').value || '';
+      const modalEmail = document.getElementById('modalResetEmail');
+      if (modalEmail && currentEmail) {
+        modalEmail.value = currentEmail;
+      }
+      const alertBox = document.getElementById('modalResetAlert');
+      if (alertBox) alertBox.style.display = 'none';
+      const m = document.getElementById('modalResetPassword');
+      if (m) {
+        m.style.display = 'flex';
+        m.classList.add('open');
+        document.body.classList.add('no-scroll');
+      }
+    }
+
+    function closeResetModal() {
+      const m = document.getElementById('modalResetPassword');
+      if (m) {
+        m.style.display = 'none';
+        m.classList.remove('open');
+        document.body.classList.remove('no-scroll');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const resetModal = document.getElementById('modalResetPassword');
+      if (resetModal) {
+        resetModal.addEventListener('click', function(e) {
+          if (e.target === resetModal) closeResetModal();
+        });
+      }
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        const m = document.getElementById('modalResetPassword');
+        if (m && (m.classList.contains('open') || m.style.display === 'flex')) {
+          closeResetModal();
+        }
+      }
+    });
+
+    async function handleResetModalSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('modalResetEmail').value.trim();
+      const pass = document.getElementById('modalResetPass').value;
+      const confirm = document.getElementById('modalResetConfirm').value;
+      const alertBox = document.getElementById('modalResetAlert');
+      const btn = document.getElementById('btnSubmitReset');
+
+      if (!email) {
+        alertBox.style.display = 'block';
+        alertBox.style.background = '#FDF2F2';
+        alertBox.style.color = '#9B1C1C';
+        alertBox.textContent = 'Silakan masukkan email atau username.';
+        return;
+      }
+      if (pass.length < 8) {
+        alertBox.style.display = 'block';
+        alertBox.style.background = '#FDF2F2';
+        alertBox.style.color = '#9B1C1C';
+        alertBox.textContent = 'Password minimal harus 8 karakter.';
+        return;
+      }
+      if (pass !== confirm) {
+        alertBox.style.display = 'block';
+        alertBox.style.background = '#FDF2F2';
+        alertBox.style.color = '#9B1C1C';
+        alertBox.textContent = 'Konfirmasi password tidak cocok.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan ke database...';
+
+      try {
+        const formData = new FormData();
+        formData.append('email', email);
+        formData.append('password', pass);
+        formData.append('confirm_password', confirm);
+
+        const res = await fetch('lupa-password.php', {
+          method: 'POST',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: formData
+        });
+
+        const data = await res.json();
+        btn.disabled = false;
+        btn.textContent = 'Simpan Password Baru →';
+
+        if (data.status === 'success') {
+          closeResetModal();
+          const banner = document.getElementById('resetSuccessBanner');
+          if (banner) banner.style.display = 'flex';
+          const emailInput = document.getElementById('loginEmail');
+          if (emailInput && data.email) emailInput.value = data.email;
+          const pwInput = document.getElementById('loginPassword');
+          if (pwInput) pwInput.value = pass;
+        } else {
+          alertBox.style.display = 'block';
+          alertBox.style.background = '#FDF2F2';
+          alertBox.style.color = '#9B1C1C';
+          alertBox.textContent = data.message || 'Gagal mereset password.';
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Password Baru →';
+        // Fallback: submit standard form
+        document.getElementById('formResetModal').submit();
+      }
+    }
+
+    // Baca parameter URL (?role=... & ?registered=1 & ?reset_success=1 & ?error=1) ketika halaman dimuat
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('registered') === '1') {
+        const banner = document.getElementById('regSuccessBanner');
+        if (banner) banner.style.display = 'flex';
+      }
+      if (urlParams.get('reset_success') === '1') {
+        const banner = document.getElementById('resetSuccessBanner');
+        if (banner) banner.style.display = 'flex';
+      }
+      if (urlParams.get('error') === '1') {
+        const errBanner = document.getElementById('loginErrorBanner');
+        if (errBanner) errBanner.style.display = 'flex';
+      }
+      if (urlParams.get('auth_required') === '1') {
+        const authBanner = document.getElementById('authRequiredBanner');
+        if (authBanner) authBanner.style.display = 'flex';
+      }
+      if (urlParams.get('logout') === '1') {
+        const logoutBanner = document.getElementById('logoutSuccessBanner');
+        if (logoutBanner) logoutBanner.style.display = 'flex';
+      }
+      const qEmail = urlParams.get('email');
+      if (qEmail) {
+        const emailInput = document.getElementById('loginEmail');
+        if (emailInput) emailInput.value = qEmail;
+      }
+      const roleParam = urlParams.get('role');
+      if (roleParam) {
+        const r = roleParam.toLowerCase().trim();
+        if (r === 'admin' || r === 'editor' || r === 'pengguna' || r === 'user') {
+          setRole(r === 'user' ? 'pengguna' : r);
+        }
+      }
+    });
+  </script>
+
+  <!-- Modal Reset Password (Terhubung ke MySQL) -->
+  <div class="modal-overlay reset-modal-overlay" id="modalResetPassword" style="display: none;">
+    <div class="modal-container reset-modal-container">
+      <div class="reset-modal-header">
+        <h3 class="reset-modal-title">Reset Password Akun</h3>
+        <button type="button" class="reset-modal-close" onclick="closeResetModal()" aria-label="Tutup modal reset password">&times;</button>
+      </div>
+
+      <div id="modalResetAlert" style="display: none; padding: 10px 14px; border-radius: 6px; font-size: 0.84rem; margin-bottom: 14px;"></div>
+
+      <form id="formResetModal" action="lupa-password.php" method="POST" onsubmit="handleResetModalSubmit(event)">
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label class="form-label" style="font-size: 0.82rem;">Email atau Username *</label>
+          <input type="text" id="modalResetEmail" name="email" class="form-input" placeholder="contoh@gmail.com atau username" required>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label class="form-label" style="font-size: 0.82rem;">Password Baru *</label>
+          <input type="password" id="modalResetPass" name="password" class="form-input" placeholder="Minimal 8 karakter" required>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 18px;">
+          <label class="form-label" style="font-size: 0.82rem;">Konfirmasi Password Baru *</label>
+          <input type="password" id="modalResetConfirm" name="confirm_password" class="form-input" placeholder="Ketik ulang password baru" required>
+        </div>
+
+        <div class="reset-modal-actions">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeResetModal()">Batal</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="btnSubmitReset">Simpan Password Baru →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
