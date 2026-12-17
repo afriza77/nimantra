@@ -7,8 +7,11 @@ RUN npm ci --omit=dev
 # Stage 2: PHP 8.2 + Apache runtime
 FROM php:8.2-apache
 
-# Install required PHP extensions (PDO MySQL & mbstring)
-RUN docker-php-ext-install pdo_mysql mbstring
+# Install required system & PHP extensions (PDO MySQL & mbstring)
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libonig-dev \
+    && docker-php-ext-install pdo_mysql mbstring \
+    && rm -rf /var/lib/apt/lists/*
 
 # Enable Apache modules used by .htaccess
 RUN a2enmod headers expires deflate rewrite
