@@ -21,4 +21,8 @@ fi
 
 chown -R www-data:www-data /var/www/html/assets/uploads /var/www/html/assets/img
 
+# Ensure only mpm_prefork is loaded
+rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*
+a2enmod mpm_prefork >/dev/null 2>&1 || true
+
 exec docker-php-entrypoint apache2-foreground

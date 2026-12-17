@@ -13,8 +13,9 @@ RUN apt-get update \
     && docker-php-ext-install pdo_mysql mbstring \
     && rm -rf /var/lib/apt/lists/*
 
-# Enable Apache modules used by .htaccess
-RUN a2enmod headers expires deflate rewrite
+# Enable Apache modules used by .htaccess and enforce single MPM (mpm_prefork)
+RUN a2dismod mpm_event mpm_worker || true \
+    && a2enmod mpm_prefork headers expires deflate rewrite
 
 # Configure PHP upload limits & timezone
 RUN { \
