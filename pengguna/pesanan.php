@@ -56,11 +56,14 @@ if ($pdo) {
                 }
             }
 
+            $tgl_raw = !empty($r['tgl_pesanan']) ? date('Y-m-d', strtotime($r['tgl_pesanan'])) : '2026-10-18';
             $orders_data[] = [
                 'id' => (int)$r['id_pesanan'],
                 'no_pesanan' => $r['no_pesanan'],
                 'nama_produk' => $nama_produk,
-                'tanggal' => date('d M Y', strtotime($r['tgl_pesanan'] ?? '2026-10-18')),
+                'tanggal' => date('d M Y', strtotime($tgl_raw)),
+                'tgl_raw' => $tgl_raw,
+                'periode_ym' => substr($tgl_raw, 0, 7),
                 'pembayaran_status' => $r['status_pembayaran'],
                 'pembayaran_metode' => $r['pay_metode'] ?? ($r['metode_pembayaran'] ?? 'QRIS'),
                 'referensi_pembayaran' => $r['referensi_pembayaran'] ?? '',
@@ -94,6 +97,7 @@ if (empty($orders_data) && (int)$user_id === 5) {
             'no_pesanan' => 'NMT-2026-0248',
             'nama_produk' => 'Sage Reverie · Website',
             'tanggal' => '18 Okt 2026',
+            'periode_ym' => '2026-10',
             'pembayaran_status' => 'Lunas',
             'pembayaran_metode' => 'QRIS',
             'proses' => 'Menunggu persetujuan',
@@ -111,6 +115,7 @@ if (empty($orders_data) && (int)$user_id === 5) {
             'no_pesanan' => 'NMT-2026-0249',
             'nama_produk' => 'Olive Vow · Cetak 200 pcs',
             'tanggal' => '20 Okt 2026',
+            'periode_ym' => '2026-10',
             'pembayaran_status' => 'Belum dibayar',
             'pembayaran_metode' => 'QRIS',
             'proses' => 'Menunggu pembayaran',
@@ -128,6 +133,7 @@ if (empty($orders_data) && (int)$user_id === 5) {
             'no_pesanan' => 'NMT-2026-0211',
             'nama_produk' => 'Ivory Letter · Grafis',
             'tanggal' => '02 Okt 2026',
+            'periode_ym' => '2026-10',
             'pembayaran_status' => 'Lunas',
             'pembayaran_metode' => 'DANA',
             'proses' => 'Selesai',
@@ -145,6 +151,7 @@ if (empty($orders_data) && (int)$user_id === 5) {
             'no_pesanan' => 'NMT-2026-0187',
             'nama_produk' => 'Petal Motion · Video simple',
             'tanggal' => '25 Sep 2026',
+            'periode_ym' => '2026-09',
             'pembayaran_status' => 'Lunas',
             'pembayaran_metode' => 'GoPay',
             'proses' => 'Selesai',
@@ -162,6 +169,7 @@ if (empty($orders_data) && (int)$user_id === 5) {
             'no_pesanan' => 'NMT-2026-0162',
             'nama_produk' => 'Kirana Paper · Cetak 100 pcs',
             'tanggal' => '14 Sep 2026',
+            'periode_ym' => '2026-09',
             'pembayaran_status' => 'Lunas',
             'pembayaran_metode' => 'QRIS',
             'proses' => 'Diterima',
@@ -189,11 +197,48 @@ foreach ($orders_data as $o) {
 $active_tab = $_GET['tab'] ?? 'semua';
 $search_query = trim($_GET['q'] ?? '');
 
+// Bangun daftar periode pembelian secara dinamis (selalu up to date dengan bulan berjalan & tanggal pesanan)
+$bulan_indo = [
+    '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
+    '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
+    '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
+];
+$period_keys = [date('Y-m')];
+for ($i = 1; $i <= 2; $i++) {
+    $period_keys[] = date('Y-m', strtotime("-{$i} months"));
+}
+foreach ($orders_data as $ord) {
+    if (!empty($ord['periode_ym'])) {
+        $period_keys[] = $ord['periode_ym'];
+    }
+}
+$period_keys = array_values(array_unique($period_keys));
+rsort($period_keys);
+
+$period_options = [];
+foreach ($period_keys as $ym) {
+    $parts = explode('-', $ym);
+    if (count($parts) === 2) {
+        $yr = $parts[0];
+        $mo = $parts[1];
+        $period_options[$ym] = ($bulan_indo[$mo] ?? $mo) . ' ' . $yr;
+    }
+}
+
+$periode_filter = $_GET['periode'] ?? 'semua';
+if ($periode_filter !== 'semua' && !isset($period_options[$periode_filter])) {
+    $periode_filter = 'semua';
+}
+
 $filtered_orders = [];
 foreach ($orders_data as $ord) {
     if ($active_tab === 'aktif' && !$ord['is_aktif']) continue;
     if ($active_tab === 'selesai' && $ord['is_aktif']) continue;
-    
+
+    if ($periode_filter !== 'semua' && ($ord['periode_ym'] ?? '') !== $periode_filter) {
+        continue;
+    }
+
     if ($search_query !== '') {
         $term = strtolower($search_query);
         if (strpos(strtolower($ord['no_pesanan']), $term) === false && 
@@ -242,14 +287,19 @@ require_once __DIR__ . '/includes/sidebar.php';
   </div>
 
   <!-- Tab Filter Bar with Live Counts -->
+  <?php
+    $tab_qs = '';
+    if ($search_query !== '') $tab_qs .= '&q=' . urlencode($search_query);
+    if ($periode_filter !== 'semua') $tab_qs .= '&periode=' . urlencode($periode_filter);
+  ?>
   <div class="usr-tabs-wrap" style="margin-bottom: 18px;">
-    <a href="pesanan.php?tab=semua" class="review-tab-btn <?= ($active_tab === 'semua') ? 'active' : '' ?>">
+    <a href="pesanan.php?tab=semua<?= $tab_qs ?>" class="review-tab-btn <?= ($active_tab === 'semua') ? 'active' : '' ?>">
       Semua (<?= $count_semua ?>)
     </a>
-    <a href="pesanan.php?tab=aktif" class="review-tab-btn <?= ($active_tab === 'aktif') ? 'active' : '' ?>">
+    <a href="pesanan.php?tab=aktif<?= $tab_qs ?>" class="review-tab-btn <?= ($active_tab === 'aktif') ? 'active' : '' ?>">
       Aktif (<?= $count_aktif ?>)
     </a>
-    <a href="pesanan.php?tab=selesai" class="review-tab-btn <?= ($active_tab === 'selesai') ? 'active' : '' ?>">
+    <a href="pesanan.php?tab=selesai<?= $tab_qs ?>" class="review-tab-btn <?= ($active_tab === 'selesai') ? 'active' : '' ?>">
       Selesai (<?= $count_selesai ?>)
     </a>
   </div>
@@ -265,10 +315,11 @@ require_once __DIR__ . '/includes/sidebar.php';
     </div>
     <div>
       <div style="position: relative;">
-        <select class="form-control-custom" style="cursor: pointer; appearance: auto;">
-          <option selected>September–November 2026 ▾</option>
-          <option>Juli–Agustus 2026</option>
-          <option>Semua Periode</option>
+        <select name="periode" class="form-control-custom" style="cursor: pointer; appearance: auto;" onchange="this.form.submit()">
+          <option value="semua" <?= ($periode_filter === 'semua') ? 'selected' : '' ?>>Semua Periode</option>
+          <?php foreach ($period_options as $ym => $label): ?>
+            <option value="<?= htmlspecialchars($ym) ?>" <?= ($periode_filter === $ym) ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
+          <?php endforeach; ?>
         </select>
       </div>
     </div>

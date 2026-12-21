@@ -12,6 +12,7 @@ $page_title = 'Kelola Katalog & Paket';
 
 $cat_filter = $_GET['cat'] ?? 'semua';
 $search = trim($_GET['search'] ?? '');
+$status_etalase = $_GET['status_etalase'] ?? '';
 
 $where = ["1=1"];
 $params = [];
@@ -28,11 +29,19 @@ if ($cat_filter === 'website') {
     $where[] = "d.jenis_label LIKE '%Cetak biasa%'";
 }
 
+if ($status_etalase === 'aktif') {
+    $where[] = "d.status = 'Aktif'";
+} elseif ($status_etalase === 'diarsipkan') {
+    $where[] = "d.status = 'Diarsipkan'";
+}
+
 if (!empty($search)) {
     $where[] = "(d.nama_desain LIKE ? OR d.kode_katalog LIKE ?)";
     $s = "%$search%";
     $params[] = $s; $params[] = $s;
 }
+
+$total_catalogs_count = (int)$pdo->query("SELECT COUNT(*) FROM desain_undangan")->fetchColumn();
 
 $stmt = $pdo->prepare("SELECT d.*, k.nama_kategori FROM desain_undangan d LEFT JOIN kategori_undangan k ON d.id_kategori = k.id_kategori WHERE " . implode(' AND ', $where) . " ORDER BY d.id_desain ASC");
 $stmt->execute($params);
@@ -42,7 +51,7 @@ $catalogs = $stmt->fetchAll();
 $editId = (int)($_GET['edit'] ?? 1);
 $stmtEdit = $pdo->prepare("SELECT * FROM desain_undangan WHERE id_desain = ?");
 $stmtEdit->execute([$editId]);
-$editItem = $stmtEdit->fetch() ?: $catalogs[0];
+$editItem = $stmtEdit->fetch() ?: ($catalogs[0] ?? null);
 
 $flash = get_flash_message();
 
@@ -75,13 +84,18 @@ include __DIR__ . '/includes/sidebar.php';
   <?php endif; ?>
 
   <!-- Category Filter Tabs -->
+  <?php
+    $cat_qs = '';
+    if ($search !== '') $cat_qs .= '&search=' . urlencode($search);
+    if ($status_etalase !== '') $cat_qs .= '&status_etalase=' . urlencode($status_etalase);
+  ?>
   <div class="nav-pills-bar">
-    <a href="katalog.php?cat=semua" class="nav-pill-item <?= ($cat_filter === 'semua') ? 'active' : '' ?>">Semua (5)</a>
-    <a href="katalog.php?cat=website" class="nav-pill-item <?= ($cat_filter === 'website') ? 'active' : '' ?>">Website</a>
-    <a href="katalog.php?cat=grafis" class="nav-pill-item <?= ($cat_filter === 'grafis') ? 'active' : '' ?>">Grafis</a>
-    <a href="katalog.php?cat=video" class="nav-pill-item <?= ($cat_filter === 'video') ? 'active' : '' ?>">Video simple</a>
-    <a href="katalog.php?cat=cetak_premium" class="nav-pill-item <?= ($cat_filter === 'cetak_premium') ? 'active' : '' ?>">Cetak premium</a>
-    <a href="katalog.php?cat=cetak_biasa" class="nav-pill-item <?= ($cat_filter === 'cetak_biasa') ? 'active' : '' ?>">Cetak biasa</a>
+    <a href="katalog.php?cat=semua<?= $cat_qs ?>" class="nav-pill-item <?= ($cat_filter === 'semua') ? 'active' : '' ?>">Semua (<?= $total_catalogs_count ?>)</a>
+    <a href="katalog.php?cat=website<?= $cat_qs ?>" class="nav-pill-item <?= ($cat_filter === 'website') ? 'active' : '' ?>">Website</a>
+    <a href="katalog.php?cat=grafis<?= $cat_qs ?>" class="nav-pill-item <?= ($cat_filter === 'grafis') ? 'active' : '' ?>">Grafis</a>
+    <a href="katalog.php?cat=video<?= $cat_qs ?>" class="nav-pill-item <?= ($cat_filter === 'video') ? 'active' : '' ?>">Video simple</a>
+    <a href="katalog.php?cat=cetak_premium<?= $cat_qs ?>" class="nav-pill-item <?= ($cat_filter === 'cetak_premium') ? 'active' : '' ?>">Cetak premium</a>
+    <a href="katalog.php?cat=cetak_biasa<?= $cat_qs ?>" class="nav-pill-item <?= ($cat_filter === 'cetak_biasa') ? 'active' : '' ?>">Cetak biasa</a>
   </div>
 
   <!-- Filters Row -->
@@ -91,17 +105,34 @@ include __DIR__ . '/includes/sidebar.php';
       <input type="text" name="search" class="form-control" placeholder="Nama desain atau kode katalog" value="<?= htmlspecialchars($search) ?>">
     </div>
     <div style="flex: 1; min-width: 160px;">
-      <select name="status_etalase" class="form-select">
-        <option value="">Aktif & diarsipkan</option>
-        <option value="aktif">Hanya Aktif</option>
-        <option value="diarsipkan">Hanya Diarsipkan</option>
+      <select name="status_etalase" class="form-select" onchange="this.form.submit()">
+        <option value="" <?= ($status_etalase === '') ? 'selected' : '' ?>>Aktif &amp; diarsipkan</option>
+        <option value="aktif" <?= ($status_etalase === 'aktif') ? 'selected' : '' ?>>Hanya Aktif</option>
+        <option value="diarsipkan" <?= ($status_etalase === 'diarsipkan') ? 'selected' : '' ?>>Hanya Diarsipkan</option>
       </select>
     </div>
   </form>
 
   <!-- Catalog Grid Cards (3 in top row, 2 in bottom row) -->
   <div class="adm-catalog-grid" style="margin-bottom: 32px;">
-    <?php foreach ($catalogs as $item): ?>
+    <?php if (empty($catalogs)): ?>
+      <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 36px 20px; color: var(--adm-text-muted);">
+        Tidak ada desain yang sesuai dengan filter ini.
+      </div>
+    <?php else: ?>
+    <?php
+      $preview_notes = [
+          'Sage Reverie'    => 'Memutar instrumen piano romantis "A Thousand Years"',
+          'Ivory Letter'    => 'Format PDF Interaktif & Video 1080p HD',
+          'Petal Motion'    => 'Animasi transisi kelopak bunga & tipografi halus',
+          'Olive Vow'       => 'Hardcover Linen, Hotprint Gold Foil & Amplop Sage',
+          'Kirana Paper'    => 'Ivory 260 gsm dengan finishing rapi doff',
+          'Garden Serenade' => 'Tema dedaunan botanical eucalyptus & galeri foto',
+      ];
+    ?>
+    <?php foreach ($catalogs as $item):
+      $item_note = $preview_notes[$item['nama_desain']] ?? ($item['isi_paket'] ?? 'Preview desain undangan Nimantra Studio');
+    ?>
     <div class="card" style="margin-bottom: 0; padding: 18px; display: flex; flex-direction: column;">
       <!-- Image Thumbnail -->
       <div style="width: 100%; aspect-ratio: 16/10; border-radius: var(--adm-radius-sm); overflow: hidden; background-color: #EEE; margin-bottom: 14px;">
@@ -132,12 +163,19 @@ include __DIR__ . '/includes/sidebar.php';
         <button type="button" class="btn btn-outline btn-sm" onclick="alert('Koleksi <?= htmlspecialchars($item['nama_desain']) ?> berhasil diarsipkan.');" style="flex: 1; padding: 4px 8px; font-size: 0.78rem;">
           Arsipkan
         </button>
-        <a href="../katalog.html" target="_blank" class="btn btn-outline btn-sm" style="padding: 4px 10px; font-size: 0.78rem;">
+        <button type="button"
+                class="btn btn-outline btn-sm btn-preview-invitation"
+                data-title="<?= htmlspecialchars($item['nama_desain']) ?>"
+                data-badge="<?= htmlspecialchars(mb_strtoupper($item['jenis_label'] ?? 'UNDANGAN', 'UTF-8')) ?>"
+                data-img="../assets/img/<?= htmlspecialchars($item['gambar_desain'] ?? 'cat_sage_reverie.jpg') ?>"
+                data-note="<?= htmlspecialchars($item_note) ?>"
+                style="padding: 4px 10px; font-size: 0.78rem;">
           Preview ↗
-        </a>
+        </button>
       </div>
     </div>
     <?php endforeach; ?>
+    <?php endif; ?>
   </div>
 
   <!-- Bottom Row: Edit Paket & Checklist Sebelum Dipublikasikan -->
@@ -147,7 +185,7 @@ include __DIR__ . '/includes/sidebar.php';
       <h2 class="card-title" style="margin-bottom: 16px;">Edit paket · <?= htmlspecialchars($editItem['nama_paket'] ?? 'Website Signature') ?></h2>
 
       <form action="actions.php?action=update_catalog_package" method="POST">
-        <input type="hidden" name="id_desain" value="<?= $editItem['id_desain'] ?>">
+        <input type="hidden" name="id_desain" value="<?= (int)($editItem['id_desain'] ?? 0) ?>">
 
         <div class="adm-grid-2" style="margin-bottom: 12px;">
           <div class="form-group" style="margin-bottom: 0;">
@@ -156,7 +194,7 @@ include __DIR__ . '/includes/sidebar.php';
           </div>
           <div class="form-group" style="margin-bottom: 0;">
             <label class="form-label">Harga jual</label>
-            <input type="text" name="harga" class="form-control" value="<?= format_rupiah($editItem['harga']) ?>" required>
+            <input type="text" name="harga" class="form-control" value="<?= format_rupiah($editItem['harga'] ?? 0) ?>" required>
           </div>
         </div>
 
@@ -173,8 +211,8 @@ include __DIR__ . '/includes/sidebar.php';
           <div class="form-group" style="margin-bottom: 0;">
             <label class="form-label">Status</label>
             <select name="ketersediaan" class="form-select">
-              <option value="Tersedia" <?= ($editItem['ketersediaan'] === 'Tersedia') ? 'selected' : '' ?>>Tersedia ▾</option>
-              <option value="Habis" <?= ($editItem['ketersediaan'] === 'Habis') ? 'selected' : '' ?>>Habis</option>
+              <option value="Tersedia" <?= (($editItem['ketersediaan'] ?? '') === 'Tersedia') ? 'selected' : '' ?>>Tersedia ▾</option>
+              <option value="Habis" <?= (($editItem['ketersediaan'] ?? '') === 'Habis') ? 'selected' : '' ?>>Habis</option>
             </select>
           </div>
         </div>
@@ -224,5 +262,222 @@ include __DIR__ . '/includes/sidebar.php';
     nimantra studio · Data contoh · nimantrastudio12@gmail.com
   </div>
 </main>
+
+<!-- Interactive Invitation Preview Modal -->
+<style>
+  .adm-preview-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(20, 26, 18, 0.65);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .adm-preview-overlay.open {
+    display: flex;
+  }
+  .adm-preview-container {
+    background-color: #FAF7F2;
+    border-radius: 16px;
+    max-width: 520px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+    border: 1px solid #E5DFD5;
+  }
+  .adm-preview-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #E5DFD5;
+    background: #FFFFFF;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2B332B;
+    font-size: 1.3rem;
+    z-index: 10;
+  }
+  .adm-preview-close:hover {
+    background: #F2EFE9;
+  }
+  .adm-preview-body {
+    padding: 28px 16px 24px;
+    text-align: center;
+  }
+  .adm-preview-eyebrow {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #7D705B;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .adm-preview-title {
+    font-family: var(--adm-font-serif);
+    font-size: 1.85rem;
+    font-weight: 500;
+    color: #2B332B;
+    margin: 0 0 20px;
+  }
+  .adm-phone-mockup {
+    width: 100%;
+    max-width: 290px;
+    margin: 0 auto 20px;
+    background: #FFFFFF;
+    border-radius: 32px;
+    padding: 10px 9px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+    border: 4px solid #333830;
+  }
+  .adm-phone-screen {
+    background-color: #FAF8F5;
+    border-radius: 22px;
+    padding: 20px 14px;
+    overflow: hidden;
+    text-align: center;
+    border: 1px solid #ECE7DD;
+  }
+  .adm-phone-screen .badge-mini {
+    font-size: 0.65rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #7D705B;
+  }
+  .adm-phone-screen h3 {
+    font-family: var(--adm-font-serif);
+    font-size: 1.55rem;
+    font-weight: 500;
+    color: #2B332B;
+    margin: 8px 0 4px;
+  }
+  .adm-phone-screen .date-mini {
+    font-size: 0.75rem;
+    color: #6B726B;
+    margin-bottom: 14px;
+  }
+  .adm-phone-screen .invite-card-img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    border-radius: 12px;
+    object-fit: cover;
+    margin-bottom: 14px;
+  }
+</style>
+
+<div class="adm-preview-overlay" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="modalThemeName">
+  <div class="adm-preview-container">
+    <button type="button" class="adm-preview-close" id="modalClose" aria-label="Tutup preview">&times;</button>
+    <div class="adm-preview-body">
+      <span class="adm-preview-eyebrow" id="modalBadge">WEBSITE UNDANGAN</span>
+      <h2 class="adm-preview-title" id="modalThemeName">Sage Reverie</h2>
+
+      <div class="adm-phone-mockup">
+        <div class="adm-phone-screen">
+          <div class="badge-mini">THE WEDDING OF</div>
+          <h3 id="modalTitle">Nadia &amp; Farhan</h3>
+          <p class="date-mini">20 Desember 2026</p>
+          <img id="modalCoverImg" src="../assets/img/cat_sage_reverie.jpg" alt="Preview tema undangan" class="invite-card-img">
+          <p style="font-size: 0.75rem; color: #525B52; margin-bottom: 12px;">
+            Gedung Puri Begawan, Kota Bogor
+          </p>
+          <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 10px;">
+            <button type="button" class="btn btn-primary btn-pill" id="btnToggleMusic" style="font-size: 0.72rem; padding: 6px 14px;">
+              ▶ Putar Musik
+            </button>
+          </div>
+          <div id="musicStatus" style="font-size: 0.7rem; color: #7D705B; font-style: italic;">
+            Memutar instrumen piano romantis "A Thousand Years"
+          </div>
+        </div>
+      </div>
+
+      <a href="../katalog.html" target="_blank" class="btn btn-primary" style="width: 100%; justify-content: center;">
+        Buka Etalase Publik ↗
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var previewModal = document.getElementById('previewModal');
+  var modalClose = document.getElementById('modalClose');
+  var modalBadge = document.getElementById('modalBadge');
+  var modalThemeName = document.getElementById('modalThemeName');
+  var modalCoverImg = document.getElementById('modalCoverImg');
+  var musicStatus = document.getElementById('musicStatus');
+  var btnToggleMusic = document.getElementById('btnToggleMusic');
+  var isMusicPlaying = false;
+
+  if (btnToggleMusic) {
+    btnToggleMusic.addEventListener('click', function () {
+      isMusicPlaying = !isMusicPlaying;
+      if (isMusicPlaying) {
+        btnToggleMusic.textContent = '⏸ Jeda Musik';
+        if (musicStatus) musicStatus.textContent = '♪ Sedang memutar: Instrumen Piano Romantis (Preview Aktif)';
+      } else {
+        btnToggleMusic.textContent = '▶ Putar Musik';
+        if (musicStatus) musicStatus.textContent = 'Musik dijeda';
+      }
+    });
+  }
+
+  document.querySelectorAll('.btn-preview-invitation').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var title = btn.getAttribute('data-title') || 'Sage Reverie';
+      var badge = btn.getAttribute('data-badge') || 'WEBSITE UNDANGAN';
+      var img = btn.getAttribute('data-img') || '../assets/img/cat_sage_reverie.jpg';
+      var note = btn.getAttribute('data-note') || '';
+
+      if (modalThemeName) modalThemeName.textContent = title;
+      if (modalBadge) modalBadge.textContent = badge;
+      if (modalCoverImg) modalCoverImg.src = img;
+      if (musicStatus) musicStatus.textContent = note;
+
+      isMusicPlaying = false;
+      if (btnToggleMusic) btnToggleMusic.textContent = '▶ Putar Musik';
+
+      if (previewModal) {
+        previewModal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+    });
+  });
+
+  function closeModal() {
+    if (previewModal) {
+      previewModal.classList.remove('open');
+      document.body.style.overflow = '';
+      isMusicPlaying = false;
+      if (btnToggleMusic) btnToggleMusic.textContent = '▶ Putar Musik';
+    }
+  }
+
+  if (modalClose) modalClose.addEventListener('click', closeModal);
+  if (previewModal) {
+    previewModal.addEventListener('click', function (e) {
+      if (e.target === previewModal) closeModal();
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && previewModal && previewModal.classList.contains('open')) {
+      closeModal();
+    }
+  });
+});
+</script>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>
