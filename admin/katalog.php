@@ -70,9 +70,9 @@ include __DIR__ . '/includes/sidebar.php';
       <p class="page-subtitle">Atur koleksi yang tampil di etalase, isi paket, dan ketersediaan produksi.</p>
     </div>
     <div>
-      <button type="button" class="btn btn-primary btn-pill" onclick="alert('Formulir tambah desain baru siap diisi.');">
+      <a href="tambah-desain.php" class="btn btn-primary btn-pill">
         + Tambah desain baru
-      </button>
+      </a>
     </div>
   </div>
 

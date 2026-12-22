@@ -221,6 +221,137 @@ switch ($action) {
         header("Location: $redirect");
         exit;
 
+    // 5c. Tambah Desain Katalog Baru
+    case 'create_catalog_design':
+        $nama_desain = trim($_POST['nama_desain'] ?? '');
+        $nama_paket = trim($_POST['nama_paket'] ?? '');
+        $id_kategori = (int)($_POST['id_kategori'] ?? 1);
+        $kode_katalog = strtoupper(trim($_POST['kode_katalog'] ?? ''));
+        $harga_raw = str_replace(['Rp', '.', ',', ' '], ['', '', '', ''], $_POST['harga'] ?? '0');
+        $harga = (float)$harga_raw;
+        $harga_unit = (($_POST['harga_unit'] ?? 'paket') === '/ pcs') ? '/ pcs' : 'paket';
+        $min_order = max(1, (int)($_POST['min_order'] ?? 1));
+        $isi_paket = trim($_POST['isi_paket'] ?? '');
+        $estimasi = trim($_POST['estimasi_pengerjaan'] ?? '2-3 hari kerja');
+        if ($estimasi === '') $estimasi = '2-3 hari kerja';
+        $ketersediaan = (($_POST['ketersediaan'] ?? 'Tersedia') === 'Habis') ? 'Habis' : 'Tersedia';
+        $status = (($_POST['status'] ?? 'Aktif') === 'Diarsipkan') ? 'Diarsipkan' : 'Aktif';
+
+        $jenisMap = [
+            1 => 'Website undangan',
+            2 => 'Desain grafis undangan',
+            3 => 'Video undangan simple',
+            4 => 'Cetak premium',
+            5 => 'Cetak biasa',
+        ];
+        if (!isset($jenisMap[$id_kategori])) {
+            $id_kategori = 1;
+        }
+        $jenis_label = $jenisMap[$id_kategori];
+
+        if ($nama_desain === '' || $nama_paket === '' || $isi_paket === '' || $harga <= 0) {
+            set_flash_message('danger', 'Nama desain, nama paket, harga jual, dan isi paket wajib diisi dengan benar.');
+            header('Location: tambah-desain.php');
+            exit;
+        }
+
+        // Validasi & upload foto preview (wajib)
+        if (!isset($_FILES['gambar_desain']) || $_FILES['gambar_desain']['error'] !== UPLOAD_ERR_OK) {
+            set_flash_message('danger', 'Foto preview undangan wajib diunggah.');
+            header('Location: tambah-desain.php');
+            exit;
+        }
+
+        $imgFile = $_FILES['gambar_desain'];
+        $imgExt = strtolower(pathinfo($imgFile['name'], PATHINFO_EXTENSION));
+        $allowedImg = ['jpg', 'jpeg', 'png', 'webp'];
+        if (!in_array($imgExt, $allowedImg, true) || $imgFile['size'] > 5 * 1024 * 1024) {
+            set_flash_message('danger', 'Format foto harus JPG, PNG, atau WebP dengan ukuran maksimal 5 MB.');
+            header('Location: tambah-desain.php');
+            exit;
+        }
+
+        $imgDir = dirname(__DIR__) . '/assets/img/';
+        if (!is_dir($imgDir)) {
+            @mkdir($imgDir, 0775, true);
+        }
+        $slugSafe = preg_replace('/[^a-z0-9]+/', '_', strtolower($nama_desain));
+        $slugSafe = trim($slugSafe, '_') ?: 'desain';
+        $gambarFilename = 'cat_' . $slugSafe . '_' . time() . '_' . mt_rand(100, 999) . '.' . $imgExt;
+        if (!move_uploaded_file($imgFile['tmp_name'], $imgDir . $gambarFilename)) {
+            set_flash_message('danger', 'Gagal menyimpan file foto preview ke server.');
+            header('Location: tambah-desain.php');
+            exit;
+        }
+
+        // Validasi & upload sound preview (opsional)
+        $soundFilename = null;
+        if (isset($_FILES['sound_preview']) && $_FILES['sound_preview']['error'] !== UPLOAD_ERR_NO_FILE) {
+            if ($_FILES['sound_preview']['error'] !== UPLOAD_ERR_OK) {
+                set_flash_message('danger', 'Terjadi kesalahan saat mengunggah file sound.');
+                header('Location: tambah-desain.php');
+                exit;
+            }
+            $sndFile = $_FILES['sound_preview'];
+            $sndExt = strtolower(pathinfo($sndFile['name'], PATHINFO_EXTENSION));
+            $allowedSnd = ['mp3', 'wav', 'ogg', 'm4a'];
+            if (!in_array($sndExt, $allowedSnd, true) || $sndFile['size'] > 10 * 1024 * 1024) {
+                set_flash_message('danger', 'Format sound harus MP3, WAV, OGG, atau M4A dengan ukuran maksimal 10 MB.');
+                header('Location: tambah-desain.php');
+                exit;
+            }
+            $sndDir = dirname(__DIR__) . '/assets/audio/';
+            if (!is_dir($sndDir)) {
+                @mkdir($sndDir, 0775, true);
+            }
+            $soundFilename = 'snd_' . $slugSafe . '_' . time() . '_' . mt_rand(100, 999) . '.' . $sndExt;
+            if (!move_uploaded_file($sndFile['tmp_name'], $sndDir . $soundFilename)) {
+                set_flash_message('danger', 'Gagal menyimpan file sound ke server.');
+                header('Location: tambah-desain.php');
+                exit;
+            }
+        }
+
+        // Pastikan kolom sound_preview tersedia di tabel desain_undangan
+        try {
+            $colCheck = $pdo->query("SHOW COLUMNS FROM desain_undangan LIKE 'sound_preview'")->fetch();
+            if (!$colCheck) {
+                $pdo->exec("ALTER TABLE desain_undangan ADD COLUMN sound_preview VARCHAR(255) NULL DEFAULT NULL AFTER gambar_desain");
+            }
+        } catch (Throwable $e) {
+            // Lanjutkan tanpa menghentikan proses jika hak ALTER tidak tersedia
+        }
+
+        if ($kode_katalog === '') {
+            $words = preg_split('/\s+/', trim($nama_desain));
+            $initials = '';
+            foreach ($words as $w) {
+                if ($w !== '') $initials .= strtoupper(substr(preg_replace('/[^a-zA-Z0-9]/', '', $w), 0, 1));
+            }
+            $initials = substr($initials ?: 'NM', 0, 3);
+            $nextNum = (int)$pdo->query("SELECT COALESCE(MAX(id_desain), 0) + 1 FROM desain_undangan")->fetchColumn();
+            $kode_katalog = sprintf('CAT-%s-%02d', $initials, $nextNum);
+        }
+
+        try {
+            $hasSoundCol = (bool)$pdo->query("SHOW COLUMNS FROM desain_undangan LIKE 'sound_preview'")->fetch();
+            if ($hasSoundCol) {
+                $ins = $pdo->prepare("INSERT INTO desain_undangan (id_kategori, nama_desain, kode_katalog, jenis_label, gambar_desain, sound_preview, harga, harga_unit, status, ketersediaan, nama_paket, isi_paket, estimasi_pengerjaan, min_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                $ins->execute([$id_kategori, $nama_desain, $kode_katalog, $jenis_label, $gambarFilename, $soundFilename, $harga, $harga_unit, $status, $ketersediaan, $nama_paket, $isi_paket, $estimasi, $min_order]);
+            } else {
+                $ins = $pdo->prepare("INSERT INTO desain_undangan (id_kategori, nama_desain, kode_katalog, jenis_label, gambar_desain, harga, harga_unit, status, ketersediaan, nama_paket, isi_paket, estimasi_pengerjaan, min_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                $ins->execute([$id_kategori, $nama_desain, $kode_katalog, $jenis_label, $gambarFilename, $harga, $harga_unit, $status, $ketersediaan, $nama_paket, $isi_paket, $estimasi, $min_order]);
+            }
+
+            set_flash_message('success', "✓ Desain baru {$nama_desain} ({$nama_paket}) berhasil ditambahkan ke katalog.");
+            header('Location: katalog.php');
+            exit;
+        } catch (Throwable $e) {
+            set_flash_message('danger', 'Gagal menyimpan desain ke database: ' . $e->getMessage());
+            header('Location: tambah-desain.php');
+            exit;
+        }
+
     // 6. Moderasi Ulasan & Balasan Studio
     case 'moderate_review':
         $id_ulasan = (int)($_POST['id_ulasan'] ?? 0);
