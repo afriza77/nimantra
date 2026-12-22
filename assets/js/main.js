@@ -144,32 +144,31 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // -------------------------------------------------------------------------
-  // 5. Select Package & Scroll to Form
+  // 5. Select Package & Scroll to Form (event delegation for live catalog)
   // -------------------------------------------------------------------------
-  const packageButtons = document.querySelectorAll('.btn-select-package');
   const serviceSelect = document.getElementById('consultService');
   const consultSection = document.getElementById('konsultasi');
   const nameInput = document.getElementById('clientName');
 
-  packageButtons.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const packageName = btn.getAttribute('data-package');
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.btn-select-package');
+    if (!btn) return;
+    e.preventDefault();
+    const packageName = btn.getAttribute('data-package');
 
-      if (serviceSelect && packageName) {
-        serviceSelect.value = packageName;
-      }
+    if (serviceSelect && packageName) {
+      serviceSelect.value = packageName;
+    }
 
-      if (consultSection) {
-        const reducedMotion =
-          window.matchMedia &&
-          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        consultSection.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
-        setTimeout(() => {
-          if (nameInput) nameInput.focus();
-        }, reducedMotion ? 50 : 600);
-      }
-    });
+    if (consultSection) {
+      const reducedMotion =
+        window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      consultSection.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+      setTimeout(() => {
+        if (nameInput) nameInput.focus();
+      }, reducedMotion ? 50 : 600);
+    }
   });
 
   // -------------------------------------------------------------------------
@@ -294,24 +293,31 @@ Terima kasih, mohon informasinya.`;
     });
   }
 
-  previewButtons.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const themeKey = btn.getAttribute('data-theme') || 'sage-reverie';
-      const data = catalogDetails[themeKey] || catalogDetails['sage-reverie'];
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.btn-preview-invitation');
+    if (!btn || !previewModal) return;
+    e.preventDefault();
+    const themeKey = btn.getAttribute('data-theme') || 'sage-reverie';
+    const fallback = catalogDetails[themeKey] || catalogDetails['sage-reverie'];
+    const data = {
+      title: btn.getAttribute('data-title') || fallback.title,
+      badge: btn.getAttribute('data-badge') || fallback.badge,
+      couple: fallback.couple,
+      img: btn.getAttribute('data-img') || fallback.img,
+      bgAudioNote: btn.getAttribute('data-note') || fallback.bgAudioNote
+    };
 
-      if (modalThemeName) modalThemeName.textContent = data.title;
-      if (modalBadge) modalBadge.textContent = data.badge;
-      if (modalTitle) modalTitle.textContent = data.couple;
-      if (modalCoverImg) modalCoverImg.src = data.img;
-      if (musicStatus) musicStatus.textContent = data.bgAudioNote;
+    if (modalThemeName) modalThemeName.textContent = data.title;
+    if (modalBadge) modalBadge.textContent = data.badge;
+    if (modalTitle) modalTitle.textContent = data.couple;
+    if (modalCoverImg) modalCoverImg.src = data.img;
+    if (musicStatus) musicStatus.textContent = data.bgAudioNote;
 
-      isMusicPlaying = false;
-      if (btnToggleMusic) btnToggleMusic.textContent = '▶ Putar Musik';
+    isMusicPlaying = false;
+    if (btnToggleMusic) btnToggleMusic.textContent = '▶ Putar Musik';
 
-      previewModal.classList.add('open');
-      document.body.classList.add('no-scroll');
-    });
+    previewModal.classList.add('open');
+    document.body.classList.add('no-scroll');
   });
 
   const closeModal = () => {

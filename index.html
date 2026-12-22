@@ -300,7 +300,7 @@
           </div>
         </div>
 
-        <div class="catalog-grid">
+        <div class="catalog-grid" id="liveCatalogGrid">
           <!-- Catalog Card 1 -->
           <article class="catalog-card">
             <div class="catalog-card-image">
@@ -1253,6 +1253,83 @@
       }
 
       fetchPage(1, false);
+    })();
+
+    // Muat katalog aktif dari database secara realtime (maksimal 3 kartu di beranda)
+    (function loadLiveCatalog() {
+      const grid = document.getElementById('liveCatalogGrid');
+      if (!grid || !window.fetch) return;
+      let lastSig = '';
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str == null ? '' : String(str);
+        return div.innerHTML;
+      }
+
+      function renderCatalog(items) {
+        const topItems = items.slice(0, 3);
+        const sig = JSON.stringify(topItems.map(i => [i.id_desain, i.nama_desain, i.harga_formatted, i.jenis_label, i.gambar_desain]));
+        if (sig === lastSig) return;
+        lastSig = sig;
+
+        if (topItems.length === 0) {
+          grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 32px; color: var(--color-text-muted, #6B726B);">Belum ada koleksi katalog yang aktif saat ini.</div>';
+          return;
+        }
+
+        grid.innerHTML = topItems.map(function(item) {
+          const nama = escapeHtml(item.nama_desain);
+          const jenis = escapeHtml(item.jenis_label || 'Website undangan');
+          const badge = escapeHtml((item.jenis_label || 'UNDANGAN').toUpperCase());
+          const harga = escapeHtml(item.harga_formatted || 'Rp0');
+          const img = escapeHtml('assets/img/' + (item.gambar_desain || 'cat_sage_reverie.jpg'));
+          const slug = escapeHtml(item.slug || 'sage-reverie');
+          const note = escapeHtml(item.isi_paket || '');
+          const pkgVal = escapeHtml((item.jenis_label || 'Website Undangan') + ' - ' + (item.nama_desain || ''));
+
+          return `
+            <article class="catalog-card">
+              <div class="catalog-card-image">
+                <img src="${img}" alt="Katalog ${nama} ${jenis}" width="444" height="284" loading="lazy">
+              </div>
+              <div class="catalog-card-body">
+                <span class="cat-badge">${badge}</span>
+                <h3 class="product-name">${nama}</h3>
+                <div class="product-price">${harga}</div>
+                <div class="catalog-card-actions">
+                  <a href="#konsultasi" class="btn btn-primary btn-select-package" data-package="${pkgVal}">
+                    Pilih &amp; pesan
+                  </a>
+                  <a href="#preview" class="btn-link btn-preview-invitation" data-theme="${slug}" data-title="${nama}" data-badge="${badge}" data-img="${img}" data-note="${note}">
+                    Preview ↗
+                  </a>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        if (typeof window.animateMotionCardsEntrance === 'function') {
+          window.animateMotionCardsEntrance(grid.querySelectorAll('.catalog-card'));
+        }
+      }
+
+      function fetchCatalog() {
+        fetch('api/katalog_publik.php?t=' + Date.now(), { cache: 'no-store' })
+          .then(function(res) { return res.ok ? res.json() : null; })
+          .then(function(data) {
+            if (!data || data.status !== 'ok' || !Array.isArray(data.catalogs)) return;
+            renderCatalog(data.catalogs);
+          })
+          .catch(function() { /* Pertahankan fallback statis bila offline */ });
+      }
+
+      fetchCatalog();
+      setInterval(fetchCatalog, 10000);
+      document.addEventListener('visibilitychange', function() {
+        if (!document.hidden) fetchCatalog();
+      });
     })();
   </script>
 </body>

@@ -10,62 +10,32 @@ require_once __DIR__ . '/includes/helpers.php';
 $current_page = 'katalog';
 $page_title = 'Koleksi Atelier — Nimantra Studio';
 
-$koleksi = [
-    [
-        'id' => 1,
-        'nama' => 'Sage Reverie',
-        'kategori' => 'Website undangan',
-        'kategori_slug' => 'website',
-        'harga' => 'Rp249.000',
-        'gambar' => '../assets/img/cat_sage_reverie.jpg',
-        'deskripsi' => 'Nuansa botanical sage dengan font serif klasik, galeri foto, peta lokasi, countdown, dan RSVP otomatis.'
-    ],
-    [
-        'id' => 2,
-        'nama' => 'Ivory Letter',
-        'kategori' => 'Desain grafis undangan',
-        'kategori_slug' => 'grafis',
-        'harga' => 'Rp129.000',
-        'gambar' => '../assets/img/cat_ivory_letter.jpg',
-        'deskripsi' => 'Undangan satu lembar resolusi tinggi untuk WhatsApp & Instagram stories dengan detail tipografi lembut.'
-    ],
-    [
-        'id' => 3,
-        'nama' => 'Petal Motion',
-        'kategori' => 'Video undangan simple',
-        'kategori_slug' => 'video',
-        'harga' => 'Rp99.000',
-        'gambar' => '../assets/img/cat_petal_motion.jpg',
-        'deskripsi' => 'Video sinematik transisi kelopak bunga romantis dengan alunan instrumen piano yang menyentuh hati.'
-    ],
-    [
-        'id' => 4,
-        'nama' => 'Olive Vow',
-        'kategori' => 'Cetak premium',
-        'kategori_slug' => 'cetak_premium',
-        'harga' => 'Rp8.500 / pcs',
-        'gambar' => '../assets/img/cat_olive_vow.jpg',
-        'deskripsi' => 'Kertas linen bertekstur mewah dengan foil emas timbul, amplop handmade, dan segel lilin wax seal elegan.'
-    ],
-    [
-        'id' => 5,
-        'nama' => 'Kirana Paper',
-        'kategori' => 'Cetak biasa',
-        'kategori_slug' => 'cetak_biasa',
-        'harga' => 'Rp3.500 / pcs',
-        'gambar' => '../assets/img/cat_kirana_paper.jpg',
-        'deskripsi' => 'Undangan fisik cetak bersih art carton doff dengan amplop senada dan stiker nama tamu ekonomis.'
-    ],
-    [
-        'id' => 6,
-        'nama' => 'Garden Serenade',
-        'kategori' => 'Website undangan',
-        'kategori_slug' => 'website',
-        'harga' => 'Rp299.000',
-        'gambar' => '../assets/img/cat_garden_serenade.jpg',
-        'deskripsi' => 'Eksklusif botanical website dengan tema bunga lili hidup, video intro, background instrumental, dan gift registry.'
-    ]
-];
+$pdo = getDB();
+$stmt = $pdo->query("SELECT id_desain, nama_desain, jenis_label, gambar_desain, harga, harga_unit, isi_paket FROM desain_undangan WHERE status = 'Aktif' ORDER BY id_desain ASC");
+$rows = $stmt->fetchAll();
+
+$koleksi = [];
+foreach ($rows as $r) {
+    $jenis = $r['jenis_label'] ?? 'Website undangan';
+    $low = strtolower($jenis);
+    if (strpos($low, 'website') !== false) $katSlug = 'website';
+    elseif (strpos($low, 'grafis') !== false) $katSlug = 'grafis';
+    elseif (strpos($low, 'video') !== false) $katSlug = 'video';
+    elseif (strpos($low, 'cetak premium') !== false) $katSlug = 'cetak_premium';
+    elseif (strpos($low, 'cetak biasa') !== false) $katSlug = 'cetak_biasa';
+    else $katSlug = 'website';
+
+    $hargaFormatted = 'Rp' . number_format((float)($r['harga'] ?? 0), 0, ',', '.') . (($r['harga_unit'] ?? '') === '/ pcs' ? ' / pcs' : '');
+    $koleksi[] = [
+        'id' => (int)$r['id_desain'],
+        'nama' => $r['nama_desain'],
+        'kategori' => $jenis,
+        'kategori_slug' => $katSlug,
+        'harga' => $hargaFormatted,
+        'gambar' => '../assets/img/' . (!empty($r['gambar_desain']) ? $r['gambar_desain'] : 'cat_sage_reverie.jpg'),
+        'deskripsi' => $r['isi_paket'] ?? ''
+    ];
+}
 
 $active_cat = $_GET['kategori'] ?? 'semua';
 $filtered_koleksi = [];
@@ -103,12 +73,17 @@ require_once __DIR__ . '/includes/sidebar.php';
 
   <!-- Filter & Count Meta Row -->
   <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 18px; font-size: 0.8rem; color: var(--usr-text-muted);">
-    <div><?= count($filtered_koleksi) ?> desain ditampilkan · Harga resmi studio</div>
+    <div id="pelangganCatalogCount"><?= count($filtered_koleksi) ?> desain ditampilkan · Harga resmi studio</div>
     <div>Cetak mulai 100 pcs · Preview tersedia</div>
   </div>
 
-  <!-- Catalog Cards Grid (6 cards) -->
-  <div class="product-cards-grid-3" style="margin-bottom: 36px;">
+  <!-- Catalog Cards Grid -->
+  <div id="pelangganCatalogGrid" class="product-cards-grid-3" style="margin-bottom: 36px;">
+    <?php if (empty($filtered_koleksi)): ?>
+      <div style="grid-column: 1 / -1; text-align: center; padding: 36px 20px; color: var(--usr-text-muted);">
+        Belum ada koleksi katalog yang aktif pada kategori ini.
+      </div>
+    <?php else: ?>
     <?php foreach ($filtered_koleksi as $item): ?>
       <div class="product-card">
         <div class="product-card-thumb">
@@ -132,6 +107,7 @@ require_once __DIR__ . '/includes/sidebar.php';
         </div>
       </div>
     <?php endforeach; ?>
+    <?php endif; ?>
   </div>
 
   <!-- Banner Consult Box matching Mockup 04 -->
@@ -177,6 +153,85 @@ require_once __DIR__ . '/includes/sidebar.php';
     document.getElementById('previewOrderBtn').href = 'checkout.php?design=' + encodeURIComponent(name);
     openModal('previewModal');
   }
+
+  (function syncPelangganCatalog() {
+    var grid = document.getElementById('pelangganCatalogGrid');
+    var countEl = document.getElementById('pelangganCatalogCount');
+    if (!grid || !window.fetch) return;
+
+    var activeCat = <?= json_encode($active_cat) ?>;
+    var lastSig = '';
+
+    function esc(s) {
+      var d = document.createElement('div');
+      d.textContent = s == null ? '' : String(s);
+      return d.innerHTML;
+    }
+
+    function render(items) {
+      var filtered = items.filter(function(i) {
+        return activeCat === 'semua' || i.kategori_slug === activeCat;
+      });
+      var sig = JSON.stringify(filtered.map(function(i) {
+        return [i.id_desain, i.nama_desain, i.harga_formatted, i.jenis_label, i.gambar_desain, i.isi_paket];
+      }));
+      if (sig === lastSig) return;
+      lastSig = sig;
+
+      if (countEl) {
+        countEl.textContent = filtered.length + ' desain ditampilkan · Harga resmi studio';
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 36px 20px; color: var(--usr-text-muted);">Belum ada koleksi katalog yang aktif pada kategori ini.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(function(item) {
+        var nama = esc(item.nama_desain);
+        var kat = esc(item.jenis_label || '');
+        var harga = esc(item.harga_formatted || 'Rp0');
+        var img = esc('../assets/img/' + (item.gambar_desain || 'cat_sage_reverie.jpg'));
+        var desc = esc(item.isi_paket || '');
+        var checkoutUrl = 'checkout.php?design=' + encodeURIComponent(item.nama_desain || '') + '&id=' + encodeURIComponent(item.id_desain || '');
+
+        return (
+          '<div class="product-card">' +
+            '<div class="product-card-thumb">' +
+              '<img src="' + img + '" alt="' + nama + '">' +
+            '</div>' +
+            '<div class="product-card-body">' +
+              '<div class="product-card-type">' + kat + '</div>' +
+              '<h3 class="product-card-name">' + nama + '</h3>' +
+              '<div class="product-card-price">' + harga + '</div>' +
+              '<p style="font-size: 0.78rem; color: var(--usr-text-muted); line-height: 1.45; margin-bottom: 16px;">' + desc + '</p>' +
+              '<div class="product-card-actions">' +
+                '<button type="button" class="btn-card-preview" data-name="' + nama + '" data-kat="' + kat + '" data-img="' + img + '" data-harga="' + harga + '" onclick="openPreviewModal(this.dataset.name, this.dataset.kat, this.dataset.img, this.dataset.harga)">Preview ↗</button>' +
+                '<a href="' + checkoutUrl + '" class="btn-card-order">Pilih &amp; pesan</a>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function poll() {
+      fetch('../api/katalog_publik.php?t=' + Date.now(), { cache: 'no-store' })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(d) {
+          if (d && d.status === 'ok' && Array.isArray(d.catalogs)) {
+            render(d.catalogs);
+          }
+        })
+        .catch(function() {});
+    }
+
+    poll();
+    setInterval(poll, 10000);
+    document.addEventListener('visibilitychange', function() {
+      if (!document.hidden) poll();
+    });
+  })();
   </script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

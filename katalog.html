@@ -412,27 +412,51 @@
   <script src="assets/js/motion.js?v=20261217a" defer></script>
   <script src="assets/js/animations.js?v=20261217a" defer></script>
   <script>
-    // Live filter and search for catalog.html
+    // Live filter, search, and realtime active catalog sync for katalog.html
+    const catalogGrid = document.getElementById('catalogGrid');
     const searchInput = document.getElementById('catalogSearch');
     const filterPills = document.querySelectorAll('.filter-pill');
     const styleSelect = document.getElementById('filterStyle');
     const sortSelect = document.getElementById('sortBy');
-    const cards = Array.from(document.querySelectorAll('.catalog-card'));
     const countText = document.getElementById('catalogCountText');
 
     let currentFilter = 'all';
+    let lastCatalogSig = '';
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str == null ? '' : String(str);
+      return div.innerHTML;
+    }
+
+    function getCards() {
+      return catalogGrid ? Array.from(catalogGrid.querySelectorAll('.catalog-card')) : [];
+    }
+
+    function applySort() {
+      if (!catalogGrid || !sortSelect) return;
+      const val = sortSelect.value;
+      if (val === 'default') return;
+      const sorted = getCards();
+      if (val === 'price-asc') {
+        sorted.sort((a, b) => parseInt(a.getAttribute('data-price') || '0', 10) - parseInt(b.getAttribute('data-price') || '0', 10));
+      } else if (val === 'price-desc') {
+        sorted.sort((a, b) => parseInt(b.getAttribute('data-price') || '0', 10) - parseInt(a.getAttribute('data-price') || '0', 10));
+      }
+      sorted.forEach(c => catalogGrid.appendChild(c));
+    }
 
     function applyFilters() {
-      const query = (searchInput.value || '').toLowerCase().trim();
-      const style = styleSelect.value;
+      const query = (searchInput && searchInput.value || '').toLowerCase().trim();
+      const style = styleSelect ? styleSelect.value : 'all';
       let visibleCount = 0;
       const visibleCards = [];
 
-      cards.forEach(card => {
-        const cat = card.getAttribute('data-category');
-        const cardStyle = card.getAttribute('data-style');
+      getCards().forEach(card => {
+        const cat = card.getAttribute('data-category') || '';
+        const cardStyle = card.getAttribute('data-style') || '';
         const name = (card.getAttribute('data-name') || '').toLowerCase();
-        
+
         const matchCategory = (currentFilter === 'all' || cat === currentFilter);
         const matchStyle = (style === 'all' || cardStyle === style);
         const matchQuery = (!query || name.includes(query) || cat.includes(query));
@@ -450,10 +474,71 @@
         countText.textContent = `${visibleCount} desain ditampilkan · Harga contoh studio`;
       }
 
-      // Smooth Motion entrance animation on filter transition
       if (typeof window.animateMotionCardsEntrance === 'function' && visibleCards.length) {
         window.animateMotionCardsEntrance(visibleCards);
       }
+    }
+
+    function renderLiveCatalog(items) {
+      if (!catalogGrid) return;
+      const sig = JSON.stringify(items.map(i => [i.id_desain, i.nama_desain, i.harga_formatted, i.jenis_label, i.gambar_desain, i.kategori_slug]));
+      if (sig === lastCatalogSig) return;
+      lastCatalogSig = sig;
+
+      if (items.length === 0) {
+        catalogGrid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: var(--color-text-muted, #6B726B);">Belum ada koleksi katalog yang aktif saat ini.</div>';
+        applyFilters();
+        return;
+      }
+
+      catalogGrid.innerHTML = items.map(item => {
+        const nama = escapeHtml(item.nama_desain);
+        const jenis = escapeHtml(item.jenis_label || 'Website undangan');
+        const badge = escapeHtml((item.jenis_label || 'UNDANGAN').toUpperCase());
+        const harga = escapeHtml(item.harga_formatted || 'Rp0');
+        const img = escapeHtml('assets/img/' + (item.gambar_desain || 'cat_sage_reverie.jpg'));
+        const slug = escapeHtml(item.slug || 'sage-reverie');
+        const note = escapeHtml(item.isi_paket || '');
+        const kat = escapeHtml(item.kategori_slug || 'website');
+        const sty = escapeHtml(item.style_slug || 'botanical');
+        const priceNum = Math.round(Number(item.harga || 0));
+        const checkoutUrl = `pengguna/checkout.php?design=${encodeURIComponent(item.nama_desain || '')}&id=${encodeURIComponent(item.id_desain || '')}`;
+
+        return `
+          <article class="catalog-card" data-category="${kat}" data-style="${sty}" data-price="${priceNum}" data-name="${nama}">
+            <div class="catalog-card-image">
+              <img src="${img}" alt="${nama} ${jenis}" width="444" height="284" loading="lazy" decoding="async">
+            </div>
+            <div class="catalog-card-body">
+              <span class="cat-badge">${badge}</span>
+              <h2 class="product-name">${nama}</h2>
+              <div class="product-price">${harga}</div>
+              <div class="catalog-card-actions">
+                <a href="${checkoutUrl}" class="btn btn-primary">
+                  Pilih &amp; pesan
+                </a>
+                <a href="#preview" class="btn-link btn-preview-invitation" data-theme="${slug}" data-title="${nama}" data-badge="${badge}" data-img="${img}" data-note="${note}">
+                  Preview ↗
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      applySort();
+      applyFilters();
+    }
+
+    function fetchLiveCatalog() {
+      if (!window.fetch) return;
+      fetch('api/katalog_publik.php?t=' + Date.now(), { cache: 'no-store' })
+        .then(res => (res.ok ? res.json() : null))
+        .then(data => {
+          if (!data || data.status !== 'ok' || !Array.isArray(data.catalogs)) return;
+          renderLiveCatalog(data.catalogs);
+        })
+        .catch(() => { /* Pertahankan fallback statis bila offline */ });
     }
 
     filterPills.forEach(pill => {
@@ -470,17 +555,7 @@
 
     if (sortSelect) {
       sortSelect.addEventListener('change', () => {
-        const grid = document.getElementById('catalogGrid');
-        const val = sortSelect.value;
-        const sorted = [...cards];
-
-        if (val === 'price-asc') {
-          sorted.sort((a, b) => parseInt(a.getAttribute('data-price')) - parseInt(b.getAttribute('data-price')));
-        } else if (val === 'price-desc') {
-          sorted.sort((a, b) => parseInt(b.getAttribute('data-price')) - parseInt(a.getAttribute('data-price')));
-        }
-
-        sorted.forEach(c => grid.appendChild(c));
+        applySort();
       });
     }
 
@@ -494,10 +569,19 @@
       }
     };
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', applyPresetFilter);
+      document.addEventListener('DOMContentLoaded', () => {
+        applyPresetFilter();
+        fetchLiveCatalog();
+      });
     } else {
       applyPresetFilter();
+      fetchLiveCatalog();
     }
+
+    setInterval(fetchLiveCatalog, 10000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) fetchLiveCatalog();
+    });
   </script>
   <!-- Modal Pilihan Peran Masuk (Pengguna, Editor, Admin) -->
   <div id="loginRoleModal" class="login-role-modal" style="display: none;">
