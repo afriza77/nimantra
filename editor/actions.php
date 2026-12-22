@@ -249,6 +249,63 @@ switch ($action) {
         header("Location: pesanan.php");
         exit;
 
+    case 'mark_qc_passed':
+    case 'advance_print_stage':
+        $id_pesanan = (int)($_POST['id_pesanan'] ?? 0);
+        $target_stage = trim($_POST['target_stage'] ?? 'selesai');
+        $catatan_qc = trim($_POST['catatan_qc'] ?? '');
+        $redirect = trim($_POST['redirect'] ?? 'antrean-cetak.php');
+        if (strpos($redirect, 'antrean-cetak.php') !== 0) {
+            $redirect = 'antrean-cetak.php';
+        }
+        $time_now = date('d M · H.i');
+
+        if ($id_pesanan > 0 && $db !== null) {
+            try {
+                $stmtOrd = $db->prepare("SELECT id_pesanan, no_pesanan, status_produksi, tahap_editor FROM pesanan WHERE id_pesanan = ? LIMIT 1");
+                $stmtOrd->execute([$id_pesanan]);
+                $ord = $stmtOrd->fetch(PDO::FETCH_ASSOC);
+
+                if ($ord) {
+                    if ($target_stage === 'finishing') {
+                        $upd = $db->prepare("UPDATE pesanan SET tahap_editor = 'Finishing', progres_persen = GREATEST(COALESCE(progres_persen, 0), 65) WHERE id_pesanan = ?");
+                        $upd->execute([$id_pesanan]);
+                        $logMsg = 'Finishing dimulai';
+                        $flashMsg = "✓ Pesanan {$ord['no_pesanan']} dipindahkan ke tahap Finishing.";
+                    } elseif ($target_stage === 'qc') {
+                        $upd = $db->prepare("UPDATE pesanan SET status_produksi = 'QC akhir', tahap_editor = 'QC akhir', progres_persen = GREATEST(COALESCE(progres_persen, 0), 85) WHERE id_pesanan = ?");
+                        $upd->execute([$id_pesanan]);
+                        $logMsg = "Masuk QC akhir · {$editor_actor_short}";
+                        $flashMsg = "✓ Pesanan {$ord['no_pesanan']} masuk ke tahap QC akhir.";
+                    } else {
+                        if ($catatan_qc !== '') {
+                            $upd = $db->prepare("UPDATE pesanan SET status_produksi = 'Selesai', tahap_editor = 'Siap kirim', progres_persen = 100, catatan_editor = ? WHERE id_pesanan = ?");
+                            $upd->execute([$catatan_qc, $id_pesanan]);
+                        } else {
+                            $upd = $db->prepare("UPDATE pesanan SET status_produksi = 'Selesai', tahap_editor = 'Siap kirim', progres_persen = 100 WHERE id_pesanan = ?");
+                            $upd->execute([$id_pesanan]);
+                        }
+                        $logMsg = "Lolos QC akhir & siap kirim · {$editor_actor_short}";
+                        $flashMsg = "✓ Pesanan {$ord['no_pesanan']} ditandai lolos QC & siap kirim!";
+                    }
+
+                    $stmtAct = $db->prepare("INSERT INTO pesanan_aktivitas (id_pesanan, waktu, aktivitas, oleh) VALUES (?, ?, ?, ?)");
+                    $stmtAct->execute([$id_pesanan, $time_now, $logMsg, $editor_actor_short]);
+
+                    set_flash_message('success', $flashMsg);
+                } else {
+                    set_flash_message('danger', 'Data pesanan cetak tidak ditemukan.');
+                }
+            } catch (Exception $e) {
+                set_flash_message('danger', 'Gagal memperbarui status QC: ' . $e->getMessage());
+            }
+        } else {
+            set_flash_message('success', '✓ Pesanan ditandai lolos QC & siap kirim!');
+        }
+
+        header("Location: $redirect");
+        exit;
+
     default:
         header("Location: index.php");
         exit;
