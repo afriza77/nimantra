@@ -191,6 +191,36 @@ switch ($action) {
         header("Location: katalog.php");
         exit;
 
+    // 5b. Arsipkan / Aktifkan Kembali Desain Katalog
+    case 'toggle_catalog_status':
+        $id_desain = (int)($_POST['id_desain'] ?? 0);
+        $new_status = (($_POST['status'] ?? '') === 'Aktif') ? 'Aktif' : 'Diarsipkan';
+        $redirect = $_POST['redirect'] ?? 'katalog.php';
+        if (strpos($redirect, 'katalog.php') !== 0) {
+            $redirect = 'katalog.php';
+        }
+
+        if ($id_desain > 0) {
+            $stmt = $pdo->prepare("SELECT id_desain, nama_desain FROM desain_undangan WHERE id_desain = ?");
+            $stmt->execute([$id_desain]);
+            $desain = $stmt->fetch();
+
+            if ($desain) {
+                $upd = $pdo->prepare("UPDATE desain_undangan SET status = ? WHERE id_desain = ?");
+                $upd->execute([$new_status, $id_desain]);
+
+                if ($new_status === 'Diarsipkan') {
+                    set_flash_message('success', "Koleksi {$desain['nama_desain']} berhasil diarsipkan.");
+                } else {
+                    set_flash_message('success', "Koleksi {$desain['nama_desain']} berhasil diaktifkan kembali.");
+                }
+            } else {
+                set_flash_message('danger', 'Data koleksi katalog tidak ditemukan.');
+            }
+        }
+        header("Location: $redirect");
+        exit;
+
     // 6. Moderasi Ulasan & Balasan Studio
     case 'moderate_review':
         $id_ulasan = (int)($_POST['id_ulasan'] ?? 0);

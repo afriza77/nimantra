@@ -160,9 +160,28 @@ include __DIR__ . '/includes/sidebar.php';
         <a href="katalog.php?edit=<?= $item['id_desain'] ?>#editPaketSection" class="btn btn-outline btn-sm" style="flex: 1; padding: 4px 8px; font-size: 0.78rem;">
           Edit
         </a>
-        <button type="button" class="btn btn-outline btn-sm" onclick="alert('Koleksi <?= htmlspecialchars($item['nama_desain']) ?> berhasil diarsipkan.');" style="flex: 1; padding: 4px 8px; font-size: 0.78rem;">
-          Arsipkan
-        </button>
+        <?php
+          $isArchived = (($item['status'] ?? 'Aktif') === 'Diarsipkan');
+          $targetStatus = $isArchived ? 'Aktif' : 'Diarsipkan';
+          $btnLabel = $isArchived ? 'Aktifkan' : 'Arsipkan';
+          $confirmMsg = $isArchived
+            ? 'Aktifkan kembali koleksi ' . ($item['nama_desain'] ?? '') . '?'
+            : 'Arsipkan koleksi ' . ($item['nama_desain'] ?? '') . '?';
+          $currentQuery = http_build_query(array_filter([
+            'cat' => $cat_filter !== 'semua' ? $cat_filter : null,
+            'search' => $search !== '' ? $search : null,
+            'status_etalase' => $status_etalase !== '' ? $status_etalase : null,
+          ]));
+          $redirectUrl = 'katalog.php' . ($currentQuery !== '' ? '?' . $currentQuery : '');
+        ?>
+        <form action="actions.php?action=toggle_catalog_status" method="POST" style="flex: 1; display: flex; margin: 0;" onsubmit="return confirm('<?= htmlspecialchars($confirmMsg, ENT_QUOTES, 'UTF-8') ?>');">
+          <input type="hidden" name="id_desain" value="<?= (int)$item['id_desain'] ?>">
+          <input type="hidden" name="status" value="<?= $targetStatus ?>">
+          <input type="hidden" name="redirect" value="<?= htmlspecialchars($redirectUrl) ?>">
+          <button type="submit" class="btn btn-outline btn-sm" style="width: 100%; padding: 4px 8px; font-size: 0.78rem;">
+            <?= $btnLabel ?>
+          </button>
+        </form>
         <button type="button"
                 class="btn btn-outline btn-sm btn-preview-invitation"
                 data-title="<?= htmlspecialchars($item['nama_desain']) ?>"
