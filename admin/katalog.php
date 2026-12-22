@@ -187,6 +187,7 @@ include __DIR__ . '/includes/sidebar.php';
                 data-title="<?= htmlspecialchars($item['nama_desain']) ?>"
                 data-badge="<?= htmlspecialchars(mb_strtoupper($item['jenis_label'] ?? 'UNDANGAN', 'UTF-8')) ?>"
                 data-img="../assets/img/<?= htmlspecialchars($item['gambar_desain'] ?? 'cat_sage_reverie.jpg') ?>"
+                data-sound="<?= !empty($item['sound_preview']) ? '../assets/audio/' . htmlspecialchars($item['sound_preview']) : '' ?>"
                 data-note="<?= htmlspecialchars($item_note) ?>"
                 style="padding: 4px 10px; font-size: 0.78rem;">
           Preview ↗
@@ -440,15 +441,22 @@ document.addEventListener('DOMContentLoaded', function () {
   var musicStatus = document.getElementById('musicStatus');
   var btnToggleMusic = document.getElementById('btnToggleMusic');
   var isMusicPlaying = false;
+  var currentSoundUrl = '';
+  var previewAudio = typeof Audio !== 'undefined' ? new Audio() : null;
 
   if (btnToggleMusic) {
     btnToggleMusic.addEventListener('click', function () {
       isMusicPlaying = !isMusicPlaying;
       if (isMusicPlaying) {
         btnToggleMusic.textContent = '⏸ Jeda Musik';
+        if (previewAudio && currentSoundUrl) {
+          if (previewAudio.src !== currentSoundUrl) previewAudio.src = currentSoundUrl;
+          previewAudio.play().catch(function () {});
+        }
         if (musicStatus) musicStatus.textContent = '♪ Sedang memutar: Instrumen Piano Romantis (Preview Aktif)';
       } else {
         btnToggleMusic.textContent = '▶ Putar Musik';
+        if (previewAudio) previewAudio.pause();
         if (musicStatus) musicStatus.textContent = 'Musik dijeda';
       }
     });
@@ -459,6 +467,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var title = btn.getAttribute('data-title') || 'Sage Reverie';
       var badge = btn.getAttribute('data-badge') || 'WEBSITE UNDANGAN';
       var img = btn.getAttribute('data-img') || '../assets/img/cat_sage_reverie.jpg';
+      var sound = btn.getAttribute('data-sound') || '';
       var note = btn.getAttribute('data-note') || '';
 
       if (modalThemeName) modalThemeName.textContent = title;
@@ -466,6 +475,11 @@ document.addEventListener('DOMContentLoaded', function () {
       if (modalCoverImg) modalCoverImg.src = img;
       if (musicStatus) musicStatus.textContent = note;
 
+      if (previewAudio) {
+        previewAudio.pause();
+        previewAudio.currentTime = 0;
+      }
+      currentSoundUrl = sound ? new URL(sound, window.location.href).href : '';
       isMusicPlaying = false;
       if (btnToggleMusic) btnToggleMusic.textContent = '▶ Putar Musik';
 
@@ -480,6 +494,10 @@ document.addEventListener('DOMContentLoaded', function () {
     if (previewModal) {
       previewModal.classList.remove('open');
       document.body.style.overflow = '';
+      if (previewAudio) {
+        previewAudio.pause();
+        previewAudio.currentTime = 0;
+      }
       isMusicPlaying = false;
       if (btnToggleMusic) btnToggleMusic.textContent = '▶ Putar Musik';
     }

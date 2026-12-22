@@ -52,8 +52,11 @@ try {
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
 
+    $hasSoundCol = (bool)$pdo->query("SHOW COLUMNS FROM desain_undangan LIKE 'sound_preview'")->fetch();
+    $soundSelect = $hasSoundCol ? ', sound_preview' : '';
+
     $stmt = $pdo->query("
-        SELECT id_desain, nama_desain, kode_katalog, jenis_label, gambar_desain,
+        SELECT id_desain, nama_desain, kode_katalog, jenis_label, gambar_desain{$soundSelect},
                harga, harga_unit, status, ketersediaan, nama_paket, isi_paket,
                estimasi_pengerjaan, min_order
         FROM desain_undangan
@@ -79,6 +82,7 @@ try {
             'kategori_slug' => map_kategori_slug($jenis),
             'style_slug' => map_style_slug($nama, $jenis),
             'gambar_desain' => $gambar,
+            'sound_preview' => !empty($row['sound_preview']) ? $row['sound_preview'] : null,
             'harga' => $hargaNum,
             'harga_unit' => $hargaUnit,
             'harga_formatted' => $hargaFormatted,

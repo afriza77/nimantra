@@ -62,7 +62,46 @@ $tgl_dibuat = format_tanggal_indo(date('Y-m-d'));
 $gambar_desain = '../assets/img/cat_sage_reverie.jpg';
 
 // Adjust if user clicked another design from catalog or print flow
-if ($design_name === 'Olive Vow' || $order_id === 4) {
+$dbDesign = null;
+try {
+    $pdoCheckout = getDB();
+    if (isset($_GET['id']) && (int)$_GET['id'] > 0) {
+        $stD = $pdoCheckout->prepare("SELECT * FROM desain_undangan WHERE id_desain = ? LIMIT 1");
+        $stD->execute([(int)$_GET['id']]);
+        $dbDesign = $stD->fetch();
+    }
+    if (!$dbDesign && !empty($_GET['design'])) {
+        $stD = $pdoCheckout->prepare("SELECT * FROM desain_undangan WHERE nama_desain = ? LIMIT 1");
+        $stD->execute([trim($_GET['design'])]);
+        $dbDesign = $stD->fetch();
+    }
+} catch (Throwable $e) {
+    $dbDesign = null;
+}
+
+if ($dbDesign) {
+    $design_name = $dbDesign['nama_desain'];
+    $paket_nama = !empty($_GET['paket']) ? $_GET['paket'] : ($dbDesign['nama_paket'] ?: 'Website Signature');
+    $gambar_desain = '../assets/img/' . (!empty($dbDesign['gambar_desain']) ? $dbDesign['gambar_desain'] : 'cat_sage_reverie.jpg');
+    $hargaDb = (float)($dbDesign['harga'] ?? 249000);
+    if (($dbDesign['harga_unit'] ?? '') === '/ pcs') {
+        $is_cetak = true;
+        $minOrder = max(50, (int)($dbDesign['min_order'] ?? 100));
+        if ($qty < $minOrder) $qty = $minOrder;
+        $harga_satuan = $hargaDb;
+        $harga_paket = $qty * $harga_satuan;
+        $biaya_ongkir = 35000;
+        $total_harga = $harga_paket + $biaya_ongkir + $biaya_layanan;
+        $jumlah_undangan = $qty . ' pcs undangan fisik';
+    } else {
+        $is_cetak = false;
+        $harga_satuan = $hargaDb;
+        $harga_paket = $hargaDb;
+        $biaya_ongkir = 0;
+        $total_harga = $harga_paket + $biaya_layanan;
+        $jumlah_undangan = '1 ' . strtolower($dbDesign['jenis_label'] ?? 'undangan digital');
+    }
+} elseif ($design_name === 'Olive Vow' || $order_id === 4) {
     $design_name = 'Olive Vow';
     $is_cetak = true;
     $paket_nama = !empty($_GET['paket']) ? $_GET['paket'] : 'Cetak Premium Linen';

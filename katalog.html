@@ -481,7 +481,7 @@
 
     function renderLiveCatalog(items) {
       if (!catalogGrid) return;
-      const sig = JSON.stringify(items.map(i => [i.id_desain, i.nama_desain, i.harga_formatted, i.jenis_label, i.gambar_desain, i.kategori_slug]));
+      const sig = JSON.stringify(items.map(i => [i.id_desain, i.nama_desain, i.harga_formatted, i.jenis_label, i.gambar_desain, i.kategori_slug, i.sound_preview]));
       if (sig === lastCatalogSig) return;
       lastCatalogSig = sig;
 
@@ -497,6 +497,7 @@
         const badge = escapeHtml((item.jenis_label || 'UNDANGAN').toUpperCase());
         const harga = escapeHtml(item.harga_formatted || 'Rp0');
         const img = escapeHtml('assets/img/' + (item.gambar_desain || 'cat_sage_reverie.jpg'));
+        const sound = item.sound_preview ? escapeHtml('assets/audio/' + item.sound_preview) : '';
         const slug = escapeHtml(item.slug || 'sage-reverie');
         const note = escapeHtml(item.isi_paket || '');
         const kat = escapeHtml(item.kategori_slug || 'website');
@@ -517,7 +518,7 @@
                 <a href="${checkoutUrl}" class="btn btn-primary">
                   Pilih &amp; pesan
                 </a>
-                <a href="#preview" class="btn-link btn-preview-invitation" data-theme="${slug}" data-title="${nama}" data-badge="${badge}" data-img="${img}" data-note="${note}">
+                <a href="#preview" class="btn-link btn-preview-invitation" data-theme="${slug}" data-title="${nama}" data-badge="${badge}" data-img="${img}" data-sound="${sound}" data-note="${note}">
                   Preview ↗
                 </a>
               </div>
