@@ -288,26 +288,58 @@ Terima kasih, mohon informasinya.`;
 
   let isMusicPlaying = false;
   let currentAudioUrl = '';
+  let currentAudioNote = '';
   const previewAudio = typeof Audio !== 'undefined' ? new Audio() : null;
+
+  const resetMusicUI = (statusText) => {
+    isMusicPlaying = false;
+    if (btnToggleMusic) btnToggleMusic.textContent = '▶ Putar Musik';
+    if (musicStatus && typeof statusText === 'string') {
+      musicStatus.textContent = statusText;
+    }
+  };
+
+  if (previewAudio) {
+    previewAudio.addEventListener('ended', () => {
+      resetMusicUI(currentAudioNote || 'Musik selesai diputar');
+    });
+    previewAudio.addEventListener('error', () => {
+      if (isMusicPlaying) {
+        resetMusicUI('File audio preview tidak tersedia atau gagal dimuat.');
+      }
+    });
+  }
 
   if (btnToggleMusic) {
     btnToggleMusic.addEventListener('click', () => {
-      isMusicPlaying = !isMusicPlaying;
-      if (isMusicPlaying) {
-        btnToggleMusic.textContent = '⏸ Jeda Musik';
-        if (previewAudio && currentAudioUrl) {
-          if (previewAudio.src !== currentAudioUrl) {
-            previewAudio.src = currentAudioUrl;
-          }
-          previewAudio.play().catch(() => {});
+      if (!currentAudioUrl || !previewAudio) {
+        resetMusicUI('Audio preview belum tersedia untuk desain ini.');
+        return;
+      }
+
+      if (!isMusicPlaying) {
+        if (previewAudio.src !== currentAudioUrl) {
+          previewAudio.src = currentAudioUrl;
         }
-        if (musicStatus) musicStatus.textContent = '♪ Sedang memutar: Instrumen Piano Romantis (Preview Aktif)';
+        const playPromise = previewAudio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => {
+              isMusicPlaying = true;
+              btnToggleMusic.textContent = '⏸ Jeda Musik';
+              if (musicStatus) musicStatus.textContent = '♪ Sedang memutar audio preview';
+            })
+            .catch(() => {
+              resetMusicUI('Audio preview gagal diputar di perangkat ini.');
+            });
+        } else {
+          isMusicPlaying = true;
+          btnToggleMusic.textContent = '⏸ Jeda Musik';
+          if (musicStatus) musicStatus.textContent = '♪ Sedang memutar audio preview';
+        }
       } else {
-        btnToggleMusic.textContent = '▶ Putar Musik';
-        if (previewAudio) {
-          previewAudio.pause();
-        }
-        if (musicStatus) musicStatus.textContent = 'Musik dijeda';
+        previewAudio.pause();
+        resetMusicUI('Musik dijeda');
       }
     });
   }
@@ -330,16 +362,45 @@ Terima kasih, mohon informasinya.`;
     if (modalThemeName) modalThemeName.textContent = data.title;
     if (modalBadge) modalBadge.textContent = data.badge;
     if (modalTitle) modalTitle.textContent = data.couple;
-    if (modalCoverImg) modalCoverImg.src = data.img;
-    if (musicStatus) musicStatus.textContent = data.bgAudioNote;
+    if (modalCoverImg) {
+      modalCoverImg.onerror = () => {
+        modalCoverImg.onerror = null;
+        modalCoverImg.src = 'assets/img/cat_sage_reverie.jpg';
+      };
+      modalCoverImg.src = data.img;
+    }
+
+    currentAudioNote = data.bgAudioNote;
+    if (musicStatus) musicStatus.textContent = currentAudioNote;
 
     if (previewAudio) {
       previewAudio.pause();
       previewAudio.currentTime = 0;
     }
     currentAudioUrl = data.sound ? new URL(data.sound, window.location.href).href : '';
-    isMusicPlaying = false;
-    if (btnToggleMusic) btnToggleMusic.textContent = '▶ Putar Musik';
+    resetMusicUI();
+
+    const modalCta = previewModal.querySelector('.modal-body > a.btn-primary');
+    if (modalCta) {
+      const href = modalCta.getAttribute('href') || '';
+      if (href.includes('wa.me/')) {
+        const waMsg = `Halo Nimantra Studio, saya ingin pesan desain "${data.title}" (${data.badge}).`;
+        modalCta.href = `https://wa.me/${studioWhatsAppNumber}?text=${encodeURIComponent(waMsg)}`;
+      } else if (serviceSelect) {
+        const pkgLabel = `${data.badge} - ${data.title}`;
+        modalCta.onclick = () => {
+          closeModal();
+          const hasOption = Array.from(serviceSelect.options).some(opt => opt.value === pkgLabel);
+          if (!hasOption) {
+            const opt = document.createElement('option');
+            opt.value = pkgLabel;
+            opt.textContent = pkgLabel;
+            serviceSelect.appendChild(opt);
+          }
+          serviceSelect.value = pkgLabel;
+        };
+      }
+    }
 
     previewModal.classList.add('open');
     document.body.classList.add('no-scroll');
@@ -353,8 +414,7 @@ Terima kasih, mohon informasinya.`;
         previewAudio.pause();
         previewAudio.currentTime = 0;
       }
-      isMusicPlaying = false;
-      if (btnToggleMusic) btnToggleMusic.textContent = '▶ Putar Musik';
+      resetMusicUI();
     }
   };
 

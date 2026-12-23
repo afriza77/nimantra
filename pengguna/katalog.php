@@ -97,7 +97,7 @@ require_once __DIR__ . '/includes/sidebar.php';
             <?= htmlspecialchars($item['deskripsi']) ?>
           </p>
           <div class="product-card-actions">
-            <button type="button" class="btn-card-preview" onclick="openPreviewModal('<?= htmlspecialchars($item['nama']) ?>', '<?= htmlspecialchars($item['kategori']) ?>', '<?= htmlspecialchars($item['gambar']) ?>', '<?= htmlspecialchars($item['harga']) ?>')">
+            <button type="button" class="btn-card-preview" onclick="openPreviewModal('<?= htmlspecialchars($item['nama'], ENT_QUOTES) ?>', '<?= htmlspecialchars($item['kategori'], ENT_QUOTES) ?>', '<?= htmlspecialchars($item['gambar'], ENT_QUOTES) ?>', '<?= htmlspecialchars($item['harga'], ENT_QUOTES) ?>', '<?= (int)$item['id'] ?>')">
               Preview ↗
             </button>
             <a href="checkout.php?design=<?= urlencode($item['nama']) ?>&id=<?= $item['id'] ?>" class="btn-card-order">
@@ -145,12 +145,17 @@ require_once __DIR__ . '/includes/sidebar.php';
   </div>
 
   <script>
-  function openPreviewModal(name, type, imgUrl, price) {
+  function openPreviewModal(name, type, imgUrl, price, id) {
     document.getElementById('previewTitle').textContent = name;
     document.getElementById('previewType').textContent = type.toUpperCase();
-    document.getElementById('previewImg').src = imgUrl;
+    var imgEl = document.getElementById('previewImg');
+    imgEl.onerror = function() {
+      imgEl.onerror = null;
+      imgEl.src = '../assets/img/cat_sage_reverie.jpg';
+    };
+    imgEl.src = imgUrl;
     document.getElementById('previewPrice').textContent = price;
-    document.getElementById('previewOrderBtn').href = 'checkout.php?design=' + encodeURIComponent(name);
+    document.getElementById('previewOrderBtn').href = 'checkout.php?design=' + encodeURIComponent(name) + (id ? '&id=' + encodeURIComponent(id) : '');
     openModal('previewModal');
   }
 
@@ -206,7 +211,7 @@ require_once __DIR__ . '/includes/sidebar.php';
               '<div class="product-card-price">' + harga + '</div>' +
               '<p style="font-size: 0.78rem; color: var(--usr-text-muted); line-height: 1.45; margin-bottom: 16px;">' + desc + '</p>' +
               '<div class="product-card-actions">' +
-                '<button type="button" class="btn-card-preview" data-name="' + nama + '" data-kat="' + kat + '" data-img="' + img + '" data-harga="' + harga + '" onclick="openPreviewModal(this.dataset.name, this.dataset.kat, this.dataset.img, this.dataset.harga)">Preview ↗</button>' +
+                '<button type="button" class="btn-card-preview" data-id="' + esc(item.id_desain || '') + '" data-name="' + nama + '" data-kat="' + kat + '" data-img="' + img + '" data-harga="' + harga + '" onclick="openPreviewModal(this.dataset.name, this.dataset.kat, this.dataset.img, this.dataset.harga, this.dataset.id)">Preview ↗</button>' +
                 '<a href="' + checkoutUrl + '" class="btn-card-order">Pilih &amp; pesan</a>' +
               '</div>' +
             '</div>' +

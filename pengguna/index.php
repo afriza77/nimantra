@@ -464,12 +464,17 @@ require_once __DIR__ . '/includes/sidebar.php';
   </div>
 
   <script>
-  function openPreviewModal(name, type, imgUrl, price) {
+  function openPreviewModal(name, type, imgUrl, price, id) {
     document.getElementById('previewTitle').textContent = name;
     document.getElementById('previewType').textContent = type.toUpperCase();
-    document.getElementById('previewImg').src = imgUrl;
+    var imgEl = document.getElementById('previewImg');
+    imgEl.onerror = function() {
+      imgEl.onerror = null;
+      imgEl.src = '../assets/img/cat_sage_reverie.jpg';
+    };
+    imgEl.src = imgUrl;
     document.getElementById('previewPrice').textContent = price;
-    document.getElementById('previewOrderBtn').href = 'checkout.php?design=' + encodeURIComponent(name);
+    document.getElementById('previewOrderBtn').href = 'checkout.php?design=' + encodeURIComponent(name) + (id ? '&id=' + encodeURIComponent(id) : '');
     openModal('previewModal');
   }
   </script>

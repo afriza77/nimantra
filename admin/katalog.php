@@ -442,22 +442,56 @@ document.addEventListener('DOMContentLoaded', function () {
   var btnToggleMusic = document.getElementById('btnToggleMusic');
   var isMusicPlaying = false;
   var currentSoundUrl = '';
+  var currentSoundNote = '';
   var previewAudio = typeof Audio !== 'undefined' ? new Audio() : null;
+
+  function resetMusicUI(statusText) {
+    isMusicPlaying = false;
+    if (btnToggleMusic) btnToggleMusic.textContent = '▶ Putar Musik';
+    if (musicStatus && typeof statusText === 'string') {
+      musicStatus.textContent = statusText;
+    }
+  }
+
+  if (previewAudio) {
+    previewAudio.addEventListener('ended', function () {
+      resetMusicUI(currentSoundNote || 'Musik selesai diputar');
+    });
+    previewAudio.addEventListener('error', function () {
+      if (isMusicPlaying) {
+        resetMusicUI('File audio preview tidak tersedia atau gagal dimuat.');
+      }
+    });
+  }
 
   if (btnToggleMusic) {
     btnToggleMusic.addEventListener('click', function () {
-      isMusicPlaying = !isMusicPlaying;
-      if (isMusicPlaying) {
-        btnToggleMusic.textContent = '⏸ Jeda Musik';
-        if (previewAudio && currentSoundUrl) {
-          if (previewAudio.src !== currentSoundUrl) previewAudio.src = currentSoundUrl;
-          previewAudio.play().catch(function () {});
+      if (!currentSoundUrl || !previewAudio) {
+        resetMusicUI('Audio preview belum tersedia untuk desain ini.');
+        return;
+      }
+
+      if (!isMusicPlaying) {
+        if (previewAudio.src !== currentSoundUrl) previewAudio.src = currentSoundUrl;
+        var playPromise = previewAudio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(function () {
+              isMusicPlaying = true;
+              btnToggleMusic.textContent = '⏸ Jeda Musik';
+              if (musicStatus) musicStatus.textContent = '♪ Sedang memutar audio preview';
+            })
+            .catch(function () {
+              resetMusicUI('Audio preview gagal diputar di perangkat ini.');
+            });
+        } else {
+          isMusicPlaying = true;
+          btnToggleMusic.textContent = '⏸ Jeda Musik';
+          if (musicStatus) musicStatus.textContent = '♪ Sedang memutar audio preview';
         }
-        if (musicStatus) musicStatus.textContent = '♪ Sedang memutar: Instrumen Piano Romantis (Preview Aktif)';
       } else {
-        btnToggleMusic.textContent = '▶ Putar Musik';
-        if (previewAudio) previewAudio.pause();
-        if (musicStatus) musicStatus.textContent = 'Musik dijeda';
+        previewAudio.pause();
+        resetMusicUI('Musik dijeda');
       }
     });
   }
@@ -472,16 +506,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
       if (modalThemeName) modalThemeName.textContent = title;
       if (modalBadge) modalBadge.textContent = badge;
-      if (modalCoverImg) modalCoverImg.src = img;
-      if (musicStatus) musicStatus.textContent = note;
+      if (modalCoverImg) {
+        modalCoverImg.onerror = function () {
+          modalCoverImg.onerror = null;
+          modalCoverImg.src = '../assets/img/cat_sage_reverie.jpg';
+        };
+        modalCoverImg.src = img;
+      }
+      currentSoundNote = note;
+      if (musicStatus) musicStatus.textContent = currentSoundNote;
 
       if (previewAudio) {
         previewAudio.pause();
         previewAudio.currentTime = 0;
       }
       currentSoundUrl = sound ? new URL(sound, window.location.href).href : '';
-      isMusicPlaying = false;
-      if (btnToggleMusic) btnToggleMusic.textContent = '▶ Putar Musik';
+      resetMusicUI();
 
       if (previewModal) {
         previewModal.classList.add('open');
@@ -498,8 +538,7 @@ document.addEventListener('DOMContentLoaded', function () {
         previewAudio.pause();
         previewAudio.currentTime = 0;
       }
-      isMusicPlaying = false;
-      if (btnToggleMusic) btnToggleMusic.textContent = '▶ Putar Musik';
+      resetMusicUI();
     }
   }
 
