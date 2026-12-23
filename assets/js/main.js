@@ -380,7 +380,7 @@ Terima kasih, mohon informasinya.`;
       modalCoverImg.src = data.img;
     }
 
-    currentAudioNote = data.bgAudioNote;
+    currentAudioNote = isNimantraProfile ? 'Tumbuh Bersama, Sukses Bersama.' : data.bgAudioNote;
     if (musicStatus) musicStatus.textContent = currentAudioNote;
 
     if (previewAudio) {

@@ -540,7 +540,7 @@ document.addEventListener('DOMContentLoaded', function () {
         };
         modalCoverImg.src = img;
       }
-      currentSoundNote = note;
+      currentSoundNote = isNimantraProfile ? 'Tumbuh Bersama, Sukses Bersama.' : note;
       if (musicStatus) musicStatus.textContent = currentSoundNote;
 
       if (previewAudio) {
