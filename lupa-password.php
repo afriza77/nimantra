@@ -238,7 +238,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
   </div>
 
-  <script src="assets/js/main.js?v=20261217a"></script>
+  <script src="assets/js/main.js?v=20261223a"></script>
   <script src="node_modules/lenis/dist/lenis.min.js" defer></script>
   <script src="node_modules/gsap/dist/gsap.min.js" defer></script>
   <script src="node_modules/gsap/dist/ScrollTrigger.min.js" defer></script>

@@ -357,10 +357,6 @@ Terima kasih, mohon informasinya.`;
       if (btnToggleMusic) btnToggleMusic.textContent = '▶ Putar Musik';
     }
   };
-      isMusicPlaying = false;
-      if (btnToggleMusic) btnToggleMusic.textContent = '▶ Putar Musik';
-    }
-  };
 
   if (modalClose) modalClose.addEventListener('click', closeModal);
   if (previewModal) {
