@@ -12,14 +12,15 @@ mkdir -p /var/www/html/assets/uploads/bukti_pembayaran \
          /var/www/html/assets/uploads/drafts \
          /var/www/html/assets/uploads/prewedding \
          /var/www/html/assets/uploads/profil \
-         /var/www/html/assets/img
+         /var/www/html/assets/img \
+         /var/www/html/assets/audio
 
 # Copy initial seed upload files without overwriting existing volume data
 if [ -d /opt/nimantra-uploads ]; then
     cp -rn /opt/nimantra-uploads/. /var/www/html/assets/uploads/ 2>/dev/null || true
 fi
 
-chown -R www-data:www-data /var/www/html/assets/uploads /var/www/html/assets/img
+chown -R www-data:www-data /var/www/html/assets/uploads /var/www/html/assets/img /var/www/html/assets/audio
 
 # Ensure only mpm_prefork is loaded
 rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*

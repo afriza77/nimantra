@@ -301,11 +301,18 @@ switch ($action) {
                 exit;
             }
             $sndDir = dirname(__DIR__) . '/assets/audio/';
-            if (!is_dir($sndDir)) {
-                @mkdir($sndDir, 0775, true);
+            if (!is_dir($sndDir) && !@mkdir($sndDir, 0775, true)) {
+                set_flash_message('danger', 'Direktori penyimpanan sound tidak dapat dibuat di server.');
+                header('Location: tambah-desain.php');
+                exit;
+            }
+            if (!is_writable($sndDir)) {
+                set_flash_message('danger', 'Direktori penyimpanan sound tidak memiliki izin tulis.');
+                header('Location: tambah-desain.php');
+                exit;
             }
             $soundFilename = 'snd_' . $slugSafe . '_' . time() . '_' . mt_rand(100, 999) . '.' . $sndExt;
-            if (!move_uploaded_file($sndFile['tmp_name'], $sndDir . $soundFilename)) {
+            if (!@move_uploaded_file($sndFile['tmp_name'], $sndDir . $soundFilename)) {
                 set_flash_message('danger', 'Gagal menyimpan file sound ke server.');
                 header('Location: tambah-desain.php');
                 exit;
