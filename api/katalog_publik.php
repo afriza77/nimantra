@@ -72,6 +72,18 @@ try {
         $hargaFormatted = format_rupiah_api($hargaNum) . ($hargaUnit === '/ pcs' ? ' / pcs' : '');
         $slug = strtolower(trim(preg_replace('/[^a-zA-Z0-9]+/', '-', $nama), '-'));
         $gambar = !empty($row['gambar_desain']) ? $row['gambar_desain'] : 'cat_sage_reverie.jpg';
+        $soundFile = !empty($row['sound_preview']) ? basename((string)$row['sound_preview']) : '';
+        if ($soundFile !== '' && !file_exists(__DIR__ . '/../assets/audio/' . $soundFile)) {
+            $soundFile = '';
+        }
+        if (
+            $soundFile === '' &&
+            stripos((string)$nama, 'nimantra') !== false &&
+            (abs($hargaNum - 500000) < 0.01 || stripos((string)$jenis, 'cetak premium') !== false) &&
+            file_exists(__DIR__ . '/../assets/audio/snd_nimantra_premium.mp3')
+        ) {
+            $soundFile = 'snd_nimantra_premium.mp3';
+        }
 
         $catalogs[] = [
             'id_desain' => (int)$row['id_desain'],
@@ -82,7 +94,7 @@ try {
             'kategori_slug' => map_kategori_slug($jenis),
             'style_slug' => map_style_slug($nama, $jenis),
             'gambar_desain' => $gambar,
-            'sound_preview' => !empty($row['sound_preview']) ? $row['sound_preview'] : null,
+            'sound_preview' => $soundFile !== '' ? $soundFile : null,
             'harga' => $hargaNum,
             'harga_unit' => $hargaUnit,
             'harga_formatted' => $hargaFormatted,

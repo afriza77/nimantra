@@ -58,7 +58,14 @@ if ($guest_name === '') $guest_name = 'Tamu Undangan';
 
 if ($pdo) {
     try {
-        $baseSql = "SELECT p.*, d.nama_desain, d.gambar_desain, d.isi_paket, e.nama AS nama_editor
+        $hasSoundCol = false;
+        try {
+            $hasSoundCol = (bool)$pdo->query("SHOW COLUMNS FROM desain_undangan LIKE 'sound_preview'")->fetch();
+        } catch (Throwable $e) {
+            $hasSoundCol = false;
+        }
+        $soundSelect = $hasSoundCol ? ', d.sound_preview' : '';
+        $baseSql = "SELECT p.*, d.nama_desain, d.gambar_desain, d.isi_paket, d.jenis_label, d.harga AS harga_desain{$soundSelect}, e.nama AS nama_editor
                     FROM pesanan p
                     LEFT JOIN desain_undangan d ON p.id_desain = d.id_desain
                     LEFT JOIN users e ON p.id_editor = e.id_user ";
@@ -192,6 +199,17 @@ if (!preg_match('/^#[0-9A-Fa-f]{3,6}$/', $warna_tema) || strtolower($warna_tema)
 }
 $musik_latar = trim($order['musik_latar'] ?: 'Piano romantis instrumental');
 $musik_otomatis = (int)($order['musik_otomatis'] ?? 1);
+$sound_url = '';
+$raw_sound = !empty($order['sound_preview']) ? basename((string)$order['sound_preview']) : '';
+if ($raw_sound !== '' && file_exists(__DIR__ . '/assets/audio/' . $raw_sound)) {
+    $sound_url = 'assets/audio/' . $raw_sound;
+} elseif (
+    stripos((string)($order['nama_desain'] ?? $order['tema_desain'] ?? ''), 'nimantra') !== false &&
+    (abs((float)($order['harga_desain'] ?? 0) - 500000) < 0.01 || stripos((string)($order['jenis_label'] ?? $order['jenis_layanan'] ?? ''), 'cetak premium') !== false) &&
+    file_exists(__DIR__ . '/assets/audio/snd_nimantra_premium.mp3')
+) {
+    $sound_url = 'assets/audio/snd_nimantra_premium.mp3';
+}
 
 $kategori = strtolower(trim($order['kategori_produk'] ?? 'website'));
 $jenis = strtolower(trim($order['jenis_produk'] ?? ''));
@@ -881,10 +899,16 @@ $maps_url = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($loka
       setInterval(tick, 1000);
     })();
 
-    // Simple instrumental chime
+    // Background music: real audio file when available, with Web Audio chime fallback
     let audioCtx = null;
     let isPlaying = false;
     let audioTimer = null;
+    const bgAudioUrl = <?= json_encode($sound_url) ?>;
+    const bgAudio = bgAudioUrl && typeof Audio !== 'undefined' ? new Audio(bgAudioUrl) : null;
+    if (bgAudio) {
+      bgAudio.loop = true;
+    }
+
     function playChord() {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -903,16 +927,34 @@ $maps_url = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($loka
         });
       } catch (e) {}
     }
+    function startChimeFallback() {
+      playChord();
+      if (!audioTimer) {
+        audioTimer = setInterval(playChord, 2400);
+      }
+    }
     function toggleAudio() {
       const btn = document.getElementById('btnMusicToggle');
       if (!isPlaying) {
         isPlaying = true;
         btn.textContent = '■ Jeda Musik';
-        playChord();
-        audioTimer = setInterval(playChord, 2400);
+        if (bgAudio) {
+          const p = bgAudio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              if (isPlaying) startChimeFallback();
+            });
+          }
+        } else {
+          startChimeFallback();
+        }
       } else {
         isPlaying = false;
-        if (audioTimer) clearInterval(audioTimer);
+        if (bgAudio) bgAudio.pause();
+        if (audioTimer) {
+          clearInterval(audioTimer);
+          audioTimer = null;
+        }
         btn.textContent = '▶ Musik';
       }
     }

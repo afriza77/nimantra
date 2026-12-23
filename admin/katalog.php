@@ -182,12 +182,26 @@ include __DIR__ . '/includes/sidebar.php';
             <?= $btnLabel ?>
           </button>
         </form>
+        <?php
+          $itemSound = !empty($item['sound_preview']) ? basename((string)$item['sound_preview']) : '';
+          if ($itemSound !== '' && !file_exists(__DIR__ . '/../assets/audio/' . $itemSound)) {
+            $itemSound = '';
+          }
+          if (
+            $itemSound === '' &&
+            stripos((string)($item['nama_desain'] ?? ''), 'nimantra') !== false &&
+            (abs((float)($item['harga'] ?? 0) - 500000) < 0.01 || stripos((string)($item['jenis_label'] ?? ''), 'cetak premium') !== false) &&
+            file_exists(__DIR__ . '/../assets/audio/snd_nimantra_premium.mp3')
+          ) {
+            $itemSound = 'snd_nimantra_premium.mp3';
+          }
+        ?>
         <button type="button"
                 class="btn btn-outline btn-sm btn-preview-invitation"
                 data-title="<?= htmlspecialchars($item['nama_desain']) ?>"
                 data-badge="<?= htmlspecialchars(mb_strtoupper($item['jenis_label'] ?? 'UNDANGAN', 'UTF-8')) ?>"
                 data-img="../assets/img/<?= htmlspecialchars($item['gambar_desain'] ?? 'cat_sage_reverie.jpg') ?>"
-                data-sound="<?= !empty($item['sound_preview']) ? '../assets/audio/' . htmlspecialchars($item['sound_preview']) : '' ?>"
+                data-sound="<?= $itemSound !== '' ? '../assets/audio/' . htmlspecialchars($itemSound) : '' ?>"
                 data-note="<?= htmlspecialchars($item_note) ?>"
                 style="padding: 4px 10px; font-size: 0.78rem;">
           Preview ↗
