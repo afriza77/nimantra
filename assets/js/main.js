@@ -232,6 +232,12 @@ Terima kasih, mohon informasinya.`;
   const modalBadge = document.getElementById('modalBadge');
   const modalThemeName = document.getElementById('modalThemeName');
   const modalCoverImg = document.getElementById('modalCoverImg');
+  const modalPhoneEyebrow = previewModal ? previewModal.querySelector('.phone-screen .badge-mini') : null;
+  const modalPhoneDate = previewModal ? previewModal.querySelector('.phone-screen .date-mini') : null;
+  const modalPhoneLocation = modalCoverImg ? modalCoverImg.nextElementSibling : null;
+  const defaultPhoneEyebrow = modalPhoneEyebrow ? modalPhoneEyebrow.textContent : 'THE WEDDING OF';
+  const defaultPhoneDate = modalPhoneDate ? modalPhoneDate.textContent : '20 Desember 2026';
+  const defaultPhoneLocation = modalPhoneLocation ? modalPhoneLocation.textContent : 'Gedung Puri Begawan, Kota Bogor';
   const musicStatus = document.getElementById('musicStatus');
   const btnToggleMusic = document.getElementById('btnToggleMusic');
 
@@ -359,9 +365,13 @@ Terima kasih, mohon informasinya.`;
       bgAudioNote: btn.getAttribute('data-note') || fallback.bgAudioNote
     };
 
+    const isNimantraProfile = String(data.title || '').trim().toLowerCase() === 'nimantra' || String(themeKey || '').trim().toLowerCase() === 'nimantra';
     if (modalThemeName) modalThemeName.textContent = data.title;
     if (modalBadge) modalBadge.textContent = data.badge;
-    if (modalTitle) modalTitle.textContent = data.couple;
+    if (modalPhoneEyebrow) modalPhoneEyebrow.textContent = isNimantraProfile ? 'THE GROUP OF' : defaultPhoneEyebrow;
+    if (modalTitle) modalTitle.textContent = isNimantraProfile ? 'NIMANTRA' : data.couple;
+    if (modalPhoneDate) modalPhoneDate.textContent = isNimantraProfile ? 'Together in One Vision And Mission' : defaultPhoneDate;
+    if (modalPhoneLocation) modalPhoneLocation.textContent = isNimantraProfile ? 'SMKN 1 GUNUNG PUTRI , Kab.Bogor' : defaultPhoneLocation;
     if (modalCoverImg) {
       modalCoverImg.onerror = () => {
         modalCoverImg.onerror = null;

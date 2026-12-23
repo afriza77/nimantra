@@ -451,7 +451,15 @@ document.addEventListener('DOMContentLoaded', function () {
   var modalClose = document.getElementById('modalClose');
   var modalBadge = document.getElementById('modalBadge');
   var modalThemeName = document.getElementById('modalThemeName');
+  var modalTitle = document.getElementById('modalTitle');
   var modalCoverImg = document.getElementById('modalCoverImg');
+  var modalPhoneEyebrow = previewModal ? previewModal.querySelector('.adm-phone-screen .badge-mini') : null;
+  var modalPhoneDate = previewModal ? previewModal.querySelector('.adm-phone-screen .date-mini') : null;
+  var modalPhoneLocation = modalCoverImg ? modalCoverImg.nextElementSibling : null;
+  var defaultPhoneEyebrow = modalPhoneEyebrow ? modalPhoneEyebrow.textContent : 'THE WEDDING OF';
+  var defaultPhoneTitle = modalTitle ? modalTitle.textContent : 'Nadia & Farhan';
+  var defaultPhoneDate = modalPhoneDate ? modalPhoneDate.textContent : '20 Desember 2026';
+  var defaultPhoneLocation = modalPhoneLocation ? modalPhoneLocation.textContent : 'Gedung Puri Begawan, Kota Bogor';
   var musicStatus = document.getElementById('musicStatus');
   var btnToggleMusic = document.getElementById('btnToggleMusic');
   var isMusicPlaying = false;
@@ -518,8 +526,13 @@ document.addEventListener('DOMContentLoaded', function () {
       var sound = btn.getAttribute('data-sound') || '';
       var note = btn.getAttribute('data-note') || '';
 
+      var isNimantraProfile = String(title || '').trim().toLowerCase() === 'nimantra';
       if (modalThemeName) modalThemeName.textContent = title;
       if (modalBadge) modalBadge.textContent = badge;
+      if (modalPhoneEyebrow) modalPhoneEyebrow.textContent = isNimantraProfile ? 'THE GROUP OF' : defaultPhoneEyebrow;
+      if (modalTitle) modalTitle.textContent = isNimantraProfile ? 'NIMANTRA' : defaultPhoneTitle;
+      if (modalPhoneDate) modalPhoneDate.textContent = isNimantraProfile ? 'Together in One Vision And Mission' : defaultPhoneDate;
+      if (modalPhoneLocation) modalPhoneLocation.textContent = isNimantraProfile ? 'SMKN 1 GUNUNG PUTRI , Kab.Bogor' : defaultPhoneLocation;
       if (modalCoverImg) {
         modalCoverImg.onerror = function () {
           modalCoverImg.onerror = null;
